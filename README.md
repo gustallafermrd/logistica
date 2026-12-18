@@ -75,3 +75,7 @@ El OCR no garantiza la lectura de texto borroso, reflejos u oculto. Las direccio
 - La migración desde la versión anterior conserva empresas, teléfonos y cobros históricos. Las tarifas por peso o distancia se archivan como información anterior y no se convierten en precios fijos nuevos. Se conserva una copia del estado v1 en localStorage bajo `ronda-respaldo-v1`. Los respaldos antiguos siguen siendo importables.
 
 Vercel Hobby restringe su uso a proyectos personales no comerciales: https://vercel.com/docs/plans/hobby.
+
+## Paquetes de Mercado Libre
+
+La casilla «Paquetes de Mercado Libre» clasifica el lote de fotos antes de leerlo. La revisión permite corregir el origen por etiqueta si el lote está mezclado. También se puede indicar en el registro manual. Se guarda en cada envío, se muestra y filtra en Liquidaciones, y se incluye en el CSV, mensajes y respaldos. Los envíos anteriores sin este dato se muestran como «Sin clasificar», sin suponer que son de Mercado Libre o de otro origen. La clasificación no cambia las tarifas vigentes de empresa y zona.

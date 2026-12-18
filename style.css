@@ -63,3 +63,13 @@ a.button:hover{background:#32654f}
 .label-review .address-field{grid-column:1/-1}
 .label-price{background:#edf3e4;border-radius:7px;padding:12px 15px;font-weight:600}
 .label-photo{display:block;width:100%;max-height:500px;object-fit:contain;margin-top:15px;background:#f1f3ee}
+.source-check{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer}
+.source-check input{width:18px;height:18px;flex-shrink:0;accent-color:var(--green);margin:0}
+.source-check small{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.6}
+.import-panel .batch-source{grid-column:1/-1;grid-row:4;padding:14px;background:#f7f9f1;border-radius:7px;border:1px solid var(--line)}
+.import-panel .upload{grid-row:5}
+.import-panel #paste,.import-panel #demo-text{grid-row:6}
+.import-panel #ocr-status{grid-row:7}
+.import-panel .hint{grid-row:8}
+.mercadolibre-badge{background:#fff3ac;color:#6f5900}
+@media(max-width:760px){.import-panel #paste{grid-row:6}.import-panel #demo-text{grid-row:7}.import-panel #ocr-status{grid-row:8}.import-panel .hint{grid-row:9}}
