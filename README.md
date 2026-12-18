@@ -1,47 +1,71 @@
-# Ronda · demo de cobros logísticos
+# Ronda · cobros logísticos
 
-Aplicación estática, sin backend, cuentas ni servicios de IA pagos. Empresas y montos ficticios. Importes en pesos argentinos.
+Aplicación estática para liquidar envíos con una tarifa fija por empresa y zona. Sin cuentas, backend ni servicios de IA pagos. Datos guardados en el navegador, importes en ARS.
 
-## Ejecutar
+## Ejecutar y comprobar
 
-Requiere Node.js 18 o superior. No necesita instalar dependencias.
+Requiere Node.js 18 o superior, sin dependencias de instalación.
 
 ```sh
 npm run dev
+npm test
+npm run build
 ```
 
-Abrir http://localhost:3000. Usar siempre el mismo navegador y dirección para acceder a los datos guardados. `npm test` ejecuta las pruebas de cálculos, lectura de texto, respaldos y exportación.
+Servidor local: http://localhost:3000. El build genera `dist/` con los siete archivos públicos de la aplicación. `vercel.json` configura Framework Preset Other, build `npm run build` y salida `dist/`, sin funciones Node.js. `server.mjs` es exclusivamente para desarrollo local.
 
-## Recorrido de prueba
+## Modelo de cobro
 
-1. Revisar los cinco envíos ficticios iniciales.
-2. Crear o editar zonas con tarifa fija, por kilo o por kilómetro.
-3. Crear o editar empresas y asignarles zona; el teléfono es opcional.
-4. Registrar un envío o elegir «Probar con un ejemplo» en el panel de importación. Resolver la empresa desconocida antes de confirmar. Las unidades deben coincidir con la modalidad de la zona.
-5. Exportar el detalle CSV compatible con Excel; respeta el filtro de la vista actual.
-6. En Mensajes, copiar el detalle por empresa o abrir WhatsApp si tiene teléfono. Los mensajes incluyen todos los envíos registrados; no hay seguimiento de pagos en esta demo.
-7. Descargar un respaldo JSON. Restaurarlo reemplaza los datos después de confirmar.
+- Zonas iniciales: CABA, GBA 1, GBA 2 y GBA 3. Cada zona contiene una lista editable de comunas o localidades.
+- Cada empresa tiene una tarifa fija independiente para cada zona. No se asigna una zona única a la empresa.
+- Total = tarifa de la empresa para la zona de destino × cantidad entera de envíos. Cada etiqueta es un envío; el registro manual permite varias unidades.
+- Una tarifa vacía significa pendiente y bloquea la liquidación. Una tarifa cero explícita se permite.
+- Cada envío conserva su zona, comuna, cantidad, tarifa y total aplicados. Los cambios posteriores no recalculan el historial.
 
-Cada envío guarda su zona, modalidad, tarifa y total originales. Cambiar el tarifario o la zona de una empresa no altera los envíos anteriores.
+## Cargas CSV
 
-## Lectura de imágenes
+En Empresas y Zonas y tarifas, los botones junto a Nueva empresa / Nueva zona permiten descargar plantillas, revisar un archivo y confirmar su importación. Hasta 5 MB y 5.000 filas, UTF-8, delimitado por comas o punto y coma y con soporte de campos entre comillas.
 
-Tesseract.js 5.1.1 se carga desde jsDelivr al seleccionar una imagen. El idioma español y el motor se descargan desde los servidores configurados por la biblioteca. Necesita internet para esas descargas; el reconocimiento ocurre en el navegador y el código de esta app no envía la imagen a un servidor. Fuentes tipográficas desde Google Fonts, con fuentes locales de respaldo.
+**Zonas por columnas:**
 
-Acepta JPG, PNG y WEBP de hasta 15 MB. Revisión manual obligatoria: en esta versión el formato es `Empresa; 12,5 kg`, `Empresa; 24 km` o `Empresa; 1 envio`, una fila por envío. El texto original se puede corregir antes de convertirlo en filas. La adaptación a los formatos reales, importación de listados Excel nativos, rangos de peso y cálculo de rutas quedan para cuando se reciban ejemplos.
+```csv
+CABA,GBA 1,GBA 2,GBA 3
+Palermo,Olivos,Tigre,Pilar
+Retiro,Munro,Don Torcuato,Campana
+```
 
-## Datos y despliegue
+Cada columna actualiza las comunas de la zona correspondiente. Se eliminan duplicados exactos dentro de una zona, pero se conservan las localidades presentes en distintas zonas. También admite `zona;comunas` con localidades separadas por `|` dentro de la celda.
 
-Datos en localStorage, sin sincronización. Borrar los datos del navegador elimina la información; descargar respaldos regularmente. La URL/origen identifica el almacenamiento: cambiar de puerto o dominio crea otro espacio. No abrir `index.html` directamente: utilizar el servidor local o un hosting estático.
+**Empresas y tarifas:**
 
-Para desplegar, ejecutar `npm run build` y publicar la carpeta `dist/` en un hosting estático compatible con uso comercial. El build copia únicamente los cinco archivos de la aplicación; no publica el servidor local ni las pruebas. `vercel.json` configura Vercel con Framework Preset Other, build `npm run build` y salida `dist`, sin funciones Node.js. Vercel Hobby restringe su uso a proyectos personales no comerciales: https://vercel.com/docs/plans/hobby. El servidor incluido es exclusivamente de desarrollo local.
+```csv
+empresa;CABA;GBA 1;GBA 2;GBA 3;telefono
+Empresa de ejemplo;1000;2000;3000;4000;
+Empresa pendiente;;;;;
+```
 
-## Cargas masivas CSV
+Acepta el encabezado `marca` en lugar de `empresa`, y `Zona 1`, `Zona 2`, `Zona 3` como equivalentes de GBA 1, GBA 2, GBA 3. Tarifas como `3900`, `3900,00` o `$3.900,00`. Los valores de ejemplo no son tarifas reales. Un nombre coincidente actualiza el registro conservando su identificador. Una tarifa vacía queda pendiente; una columna de zona omitida conserva su precio anterior. Omitir la columna teléfono conserva el teléfono existente y una celda vacía lo borra.
 
-En Empresas y Zonas y tarifas hay botones para subir CSV y descargar plantillas. Cada archivo admite hasta 5.000 filas y 5 MB, separadas por comas o punto y coma, incluidos campos entre comillas. Guardar CSV en UTF-8. Revisar la vista previa y confirmar para guardar: los errores bloquean toda la importación.
+Los errores bloquean toda la importación. Las empresas no incluidas en el CSV no se eliminan. Los archivos de usuario preparados en `private-data/` están excluidos de Git y del build; no se publican tarifas ni datos privados en el código de la aplicación.
 
-- Empresas: encabezados `empresa;zona;telefono`. La zona debe existir. El teléfono es opcional e incluye el código internacional. Omitir la columna conserva el teléfono existente; una celda vacía lo borra.
-- Zonas: encabezados `zona;modalidad;tarifa`. Modalidades `fijo`, `kg` o `km`. Tarifas sin separadores de miles, con hasta dos decimales (por ejemplo `850,50` con punto y coma como delimitador).
-- Un nombre coincidente, ignorando tildes y puntuación, actualiza el registro conservando su identificador. Los nombres repetidos en el archivo se señalan como error. Los envíos anteriores conservan sus tarifas.
+## Etiquetas y lectura de texto
 
-Cada mensaje tiene un botón de WhatsApp. Con teléfono abre `wa.me` con el texto editado preparado para enviar y procura copiarlo al portapapeles. Sin teléfono abre la edición de empresa para completarlo. El navegador y WhatsApp deciden si abrir la aplicación instalada o la versión web; la aplicación nunca envía el mensaje automáticamente.
+1. Elegir la empresa antes de cargar las imágenes.
+2. Seleccionar hasta 30 fotos de 15 MB cada una (JPG, PNG o WEBP), con una etiqueta por imagen.
+3. Se procesa cada foto localmente y se crea una fila de revisión por etiqueta.
+4. La aplicación busca coincidencias completas con los nombres de las localidades del catálogo. Una coincidencia única sugiere zona y comuna; destinos ambiguos o desconocidos se resuelven manualmente. No se guardan envíos sin confirmar.
+5. Revisar o corregir zona, comuna, destinatario y fecha. Confirmar para aplicar la tarifa de la empresa seleccionada.
+
+Tesseract.js 5.1.1 se descarga desde jsDelivr al seleccionar imágenes. El motor y el idioma español requieren internet para su descarga; el reconocimiento ocurre en el navegador. El código de esta app no envía las imágenes a un servidor. Las fuentes tipográficas se descargan de Google Fonts, con fuentes locales de respaldo.
+
+La lectura actual usa localidades y revisión manual. El selector de empresa fija el contexto del lote; todavía no hay reglas especiales por diseño de etiqueta ni reconocimiento de códigos de barras. Para adaptar la extracción de destinatarios y referencias hacen falta fotos de etiquetas reales por empresa. «Pegar texto» y «Probar con un ejemplo» permiten verificar el cálculo sin imágenes.
+
+## Liquidaciones, mensajes y respaldo
+
+- El CSV de liquidaciones respeta los filtros activos e incluye empresa, zona, comuna, destinatario, cantidad, tarifa y total.
+- Los mensajes agrupan todos los envíos registrados por empresa. No hay seguimiento de pagos ni períodos de liquidación cerrados en esta versión.
+- «Enviar por Whatsapp» abre un enlace `wa.me` con número internacional y texto editado; WhatsApp y el navegador deciden si usar la app instalada o la web. El usuario confirma el envío. «Copiar» permite copiar por separado.
+- Descargar respaldos JSON regularmente. Borrar los datos del navegador elimina los datos locales; no hay sincronización entre dispositivos ni entre localhost y el dominio publicado.
+- La migración desde la versión anterior conserva empresas, teléfonos y cobros históricos. Las tarifas por peso o distancia se archivan como información anterior y no se convierten en precios fijos nuevos. Se conserva una copia del estado v1 en localStorage bajo `ronda-respaldo-v1`. Los respaldos antiguos siguen siendo importables.
+
+Vercel Hobby restringe su uso a proyectos personales no comerciales: https://vercel.com/docs/plans/hobby.
