@@ -12,7 +12,7 @@ npm test
 npm run build
 ```
 
-Servidor local: http://localhost:3000. El build genera `dist/` con los siete archivos públicos de la aplicación. `vercel.json` configura Framework Preset Other, build `npm run build` y salida `dist/`, sin funciones Node.js. `server.mjs` es exclusivamente para desarrollo local.
+Servidor local: http://localhost:3000. El build genera `dist/` con los nueve archivos públicos de la aplicación. `vercel.json` configura Framework Preset Other, build `npm run build` y salida `dist/`, sin funciones Node.js. `server.mjs` es exclusivamente para desarrollo local.
 
 ## Modelo de cobro
 
@@ -48,17 +48,23 @@ Acepta el encabezado `marca` en lugar de `empresa`, y `Zona 1`, `Zona 2`, `Zona 
 
 Los errores bloquean toda la importación. Las empresas no incluidas en el CSV no se eliminan. Los archivos de usuario preparados en `private-data/` están excluidos de Git y del build; no se publican tarifas ni datos privados en el código de la aplicación.
 
+## Zonas en listado y columnas
+
+Zonas muestra una tabla de localidades ordenada inicialmente de A a Z. Permite buscar localidades, filtrar por zona, ordenar por los encabezados Localidad y Zona, invertir A/Z y alternar a columnas por zona. Los controles de gestión de cada zona conservan la edición y eliminación anteriores.
+
 ## Etiquetas y lectura de texto
 
-1. Elegir la empresa antes de cargar las imágenes.
+1. Elegir opcionalmente la empresa del lote como referencia. Sin selección se intenta detectar la marca impresa.
 2. Seleccionar hasta 30 fotos de 15 MB cada una (JPG, PNG o WEBP), con una etiqueta por imagen.
-3. Se procesa cada foto localmente y se crea una fila de revisión por etiqueta.
-4. La aplicación busca coincidencias completas con los nombres de las localidades del catálogo. Una coincidencia única sugiere zona y comuna; destinos ambiguos o desconocidos se resuelven manualmente. No se guardan envíos sin confirmar.
-5. Revisar o corregir zona, comuna, destinatario y fecha. Confirmar para aplicar la tarifa de la empresa seleccionada.
+3. El lector busca la región de papel, normaliza el contraste y prueba las cuatro orientaciones. Compara distintos modos de lectura, la foto completa y una versión de contraste adaptativo; si la lectura es débil prueba también inclinaciones de ±12°. Combina los campos complementarios de lecturas con la misma orientación.
+4. La revisión muestra empresa, destinatario, dirección, referencia, zona, comuna y tarifa. El texto OCR y la foto quedan dentro de detalles opcionales, no como información principal.
+5. Se prioriza la sección Dirección de entrega o Localidad, separándola de la cobertura comercial como «envío CABA y GBA». CABA y Capital Federal identifican la zona aunque no se lea un barrio. Las localidades repetidas o los resultados contradictorios requieren selección manual. Una coincidencia con una errata de un carácter se presenta como sugerencia para revisar.
+6. La marca se identifica por nombre, nombres alternativos configurables en la empresa o dominio propio impreso. Si no está impresa, se usa la empresa elegida explícitamente para el lote. Si se lee una marca desconocida o contradictoria no se le asigna automáticamente la tarifa de otra empresa.
+7. El usuario verifica los campos antes de confirmar. El total usa la tarifa fija de la empresa y zona seleccionadas; el valor «Cobrar» y las cantidades de productos impresas no cambian la tarifa. Un tarifario detectado como tal no se procesa como envío y puede quitarse del lote.
 
 Tesseract.js 5.1.1 se descarga desde jsDelivr al seleccionar imágenes. El motor y el idioma español requieren internet para su descarga; el reconocimiento ocurre en el navegador. El código de esta app no envía las imágenes a un servidor. Las fuentes tipográficas se descargan de Google Fonts, con fuentes locales de respaldo.
 
-La lectura actual usa localidades y revisión manual. El selector de empresa fija el contexto del lote; todavía no hay reglas especiales por diseño de etiqueta ni reconocimiento de códigos de barras. Para adaptar la extracción de destinatarios y referencias hacen falta fotos de etiquetas reales por empresa. «Pegar texto» y «Probar con un ejemplo» permiten verificar el cálculo sin imágenes.
+El OCR no garantiza la lectura de texto borroso, reflejos u oculto. Las direcciones y zonas se revisan manualmente antes de liquidar. No usa geocodificación externa ni adivina una empresa sin marca o precio en el catálogo. Las fotos y datos reales usados para probar se mantienen fuera de Git y del build.
 
 ## Liquidaciones, mensajes y respaldo
 

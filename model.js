@@ -8,7 +8,7 @@ export function validateState(s){
  if(!s||s.version!==2||!['zones','clients','shipments'].every(k=>Array.isArray(s[k])&&s[k].length<50000))throw Error('El respaldo no tiene el formato esperado.');
  for(const list of [s.zones,s.clients,s.shipments])if(!list.every(x=>x&&typeof x.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(x.id))||new Set(list.map(x=>x.id)).size!==list.length)throw Error('Identificadores inválidos.');
  if(!s.zones.every(z=>typeof z.name==='string'&&z.name.trim()&&Array.isArray(z.communes)&&z.communes.every(c=>typeof c==='string'&&c.trim())))throw Error('Zonas o comunas inválidas.');
- if(!s.clients.every(c=>typeof c.name==='string'&&c.name.trim()&&typeof c.phone==='string'&&c.rates&&typeof c.rates==='object'&&!Array.isArray(c.rates)&&Object.entries(c.rates).every(([id,r])=>s.zones.some(z=>z.id===id)&&(r===null||(Number.isFinite(r)&&r>=0)))))throw Error('Empresas o tarifas inválidas.');
+ if(!s.clients.every(c=>typeof c.name==='string'&&c.name.trim()&&typeof c.phone==='string'&&(!c.aliases||Array.isArray(c.aliases)&&c.aliases.every(a=>typeof a==='string'))&&c.rates&&typeof c.rates==='object'&&!Array.isArray(c.rates)&&Object.entries(c.rates).every(([id,r])=>s.zones.some(z=>z.id===id)&&(r===null||(Number.isFinite(r)&&r>=0)))))throw Error('Empresas o tarifas inválidas.');
  if(!s.shipments.every(r=>s.clients.some(c=>c.id===r.clientId)&&typeof r.zone==='string'&&typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(r.total)&&r.total===(r.legacy?amount(r.mode,r.rate,r.quantity):fixedTotal(r.rate,r.quantity))))throw Error('Liquidaciones inválidas.');
  return s;
 }
@@ -19,12 +19,12 @@ function migrate(old){
    return {id:c.id,name:c.name,phone:c.phone,rates:z.mode==='fixed'&&zones.some(x=>x.id===id)?{[id]:z.rate}:{},legacyPricing:{zone:z.name,mode:z.mode,rate:z.rate}};
  }),shipments:old.shipments.map(r=>({...r,legacy:true}))};
 }
-export function createShipment(state,{clientId,zoneId,commune='',recipient='',date,quantity=1,raw=''}){
+export function createShipment(state,{clientId,zoneId,commune='',recipient='',date,quantity=1,raw='',address='',reference=''}){
  const c=state.clients.find(c=>c.id===clientId),z=state.zones.find(z=>z.id===zoneId);
  if(!c||!z)throw Error('Seleccioná una empresa y una zona.');
  const rate=c.rates[z.id];if(rate===null||rate===undefined)throw Error(`Falta la tarifa de ${c.name} para ${z.name}. Completala en Empresas.`);
  if(commune&&!z.communes.includes(commune))throw Error('La comuna no pertenece a la zona seleccionada.');
- return {id:crypto.randomUUID(),clientId,zoneId,zone:z.name,commune,recipient,date,quantity,rate,total:fixedTotal(rate,quantity),mode:'fixed',raw};
+ return {id:crypto.randomUUID(),clientId,zoneId,zone:z.name,commune,recipient,date,quantity,rate,total:fixedTotal(rate,quantity),mode:'fixed',raw,address,reference};
 }
 const words=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,' ').replace(/\s+/g,' ').trim();
 export function suggestLocality(text,zones){

@@ -31,6 +31,6 @@ export function planCatalog(source,kind,state){
    if(!count)errors.push('Incluí columnas CABA, GBA 1, GBA 2 y GBA 3 (también acepta Zona 1, 2 y 3).');
    const phone=headers.includes('telefono')?d.telefono.replace(/[\s()+-]/g,''):existing?.phone||'';
    if(phone&&!/^[1-9]\d{7,14}$/.test(phone))errors.push('Teléfono inválido.');
-   return {line:i+2,name,id:existing?.id,action:existing?'Actualizar':'Agregar',value:{name,phone,rates},detail:`${Object.values(rates).filter(r=>r!==null).length} tarifas cargadas`,errors};
+   return {line:i+2,name,id:existing?.id,action:existing?'Actualizar':'Agregar',value:{name,phone,rates,aliases:existing?.aliases||[]},detail:`${Object.values(rates).filter(r=>r!==null).length} tarifas cargadas`,errors};
  });
 }
