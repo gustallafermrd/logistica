@@ -1,0 +1,8 @@
+import {copyFile, mkdir, rm} from 'node:fs/promises';
+
+const output = new URL('./dist/', import.meta.url);
+const files = ['index.html', 'style.css', 'app.js', 'core.js', 'csv-import.js'];
+await rm(output, {recursive: true, force: true});
+await mkdir(output, {recursive: true});
+await Promise.all(files.map(file => copyFile(new URL(file, import.meta.url), new URL(file, output))));
+console.log(`Sitio estático generado en dist/ (${files.length} archivos).`);

@@ -34,7 +34,7 @@ Acepta JPG, PNG y WEBP de hasta 15 MB. Revisión manual obligatoria: en esta ver
 
 Datos en localStorage, sin sincronización. Borrar los datos del navegador elimina la información; descargar respaldos regularmente. La URL/origen identifica el almacenamiento: cambiar de puerto o dominio crea otro espacio. No abrir `index.html` directamente: utilizar el servidor local o un hosting estático.
 
-Para desplegar, publicar index.html, style.css, app.js, core.js y csv-import.js en un hosting estático compatible con uso comercial. No requiere build. Vercel Hobby restringe su uso a proyectos personales no comerciales: https://vercel.com/docs/plans/hobby. El servidor incluido es exclusivamente de desarrollo local.
+Para desplegar, ejecutar `npm run build` y publicar la carpeta `dist/` en un hosting estático compatible con uso comercial. El build copia únicamente los cinco archivos de la aplicación; no publica el servidor local ni las pruebas. `vercel.json` configura Vercel con Framework Preset Other, build `npm run build` y salida `dist`, sin funciones Node.js. Vercel Hobby restringe su uso a proyectos personales no comerciales: https://vercel.com/docs/plans/hobby. El servidor incluido es exclusivamente de desarrollo local.
 
 ## Cargas masivas CSV
 
