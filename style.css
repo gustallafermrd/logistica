@@ -32,3 +32,5 @@ button:disabled{cursor:not-allowed}
 .message-card textarea{display:block;background:#f8faf4}
 @media(max-width:1250px){.heading:has(.heading-actions button:not([hidden]) + button){flex-wrap:wrap}}
 @media(max-width:760px){.heading-actions{gap:8px;max-width:100%;flex-wrap:wrap}.heading-actions button{font-size:11px;padding:10px}.message-header{align-items:flex-start;flex-direction:column;gap:12px}.message-header .toolbar{width:100%}.message-card{padding:18px}}
+a.button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--green);border-radius:7px;padding:10px 15px;text-decoration:none;line-height:normal;transition:background .15s}
+a.button:hover{background:#32654f}
