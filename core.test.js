@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {amount,parseLines,validateState,csv} from './core.js';
+test('calcula tarifa fija, peso decimal y distancia sin errores de centavos',()=>{assert.equal(amount('fixed',4500,1),4500);assert.equal(amount('kg',850,12.5),10625);assert.equal(amount('km',550,24),13200);assert.equal(amount('kg',0.1,3),0.3);assert.throws(()=>amount('kg',850,-1));assert.throws(()=>amount('kg',850,NaN));});
+test('identifica nombres con tildes y marca datos desconocidos o ilegibles',()=>{const r=parseLines('Almacen del Rio; 12,5 kg\nDesconocida; 8 km\nCasa Oliva sin cantidad',[{id:'c1',name:'Almacén del Río'}]);assert.equal(r[0].clientId,'c1');assert.equal(r[0].quantity,12.5);assert.equal(r[0].unit,'kg');assert.equal(r[1].clientId,'');assert.equal(r[2].quantity,null);});
+test('respaldo mantiene tarifa histórica aunque cambie el tarifario',()=>{const s={version:1,zones:[{id:'z',name:'Norte',mode:'kg',rate:1000}],clients:[{id:'c',name:'Empresa',phone:'',zoneId:'z'}],shipments:[{id:'s',clientId:'c',date:'2026-12-18',zone:'Norte',mode:'kg',rate:850,quantity:12.5,total:10625}]};assert.equal(validateState(s).shipments[0].total,10625);assert.throws(()=>validateState({...s,clients:[{...s.clients[0],zoneId:'inexistente'}]}));assert.throws(()=>validateState({...s,shipments:[{...s.shipments[0],total:1}]}));});
+test('CSV conserva comillas y evita fórmulas de planilla en nombres',()=>{const out=csv([['=HYPERLINK("x")','Empresa; Norte',12.5]]);assert.ok(out.includes("'="));assert.ok(out.includes('"Empresa; Norte"'));assert.ok(out.startsWith('\uFEFF'));});
+
+test('reconoce envío con tilde y modalidad fija',()=>{const [r]=parseLines('Estudio Botánico; 1 envío',[{id:'c',name:'Estudio Botánico'}]);assert.equal(r.clientId,'c');assert.equal(r.quantity,1);assert.equal(r.unit,'envio');});
