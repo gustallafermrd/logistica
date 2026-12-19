@@ -1,4 +1,4 @@
-import {openReceiptShare} from './receipt-share.js';
+import {startReceiptSend} from './receipt-share.js';
 import {receiptImage} from './receipt-image.js';
 import {money,normalize} from './core.js';
 import {shipmentSource,sourceLabels} from './model.js';
@@ -62,7 +62,7 @@ export function createBillingUI({getState,mutate,modal,close,toast,download,edit
    if(await mutate(s=>s.bills=s.bills.map(b=>b.id===id?changed:b))){close();toast(action==='paid'?'Pago registrado. Estos envíos no se cobrarán otra vez.':action==='sent'?'Recibo marcado como enviado.':'Liquidación anulada.')}
   });$('#editor button[type=submit]').textContent=action==='paid'?'Confirmar pago total':action==='sent'?'Confirmar envío':'Anular liquidación';
  }
- function messageControls(b,compact=false){const text=drafts.get(b.id)??billingMessage(b),client=state().clients.find(c=>c.id===b.clientId);return `<div class="receipt-message"><div class="message-header"><div><h2>${compact?esc(b.clientName):'Mensaje para WhatsApp'}</h2><p class="notes">${compact?formatDate(b.from)+' al '+formatDate(b.to):'El texto incluye fechas, paquetes por zona y total del período.'}</p></div><div class="toolbar"><button class="primary" type="button" data-bill-wa="${b.id}">Enviar por Whatsapp</button><button data-bill-copy="${b.id}">Copiar</button></div></div>${!client?.phone?'<p class="notes">Falta el teléfono de la empresa. Al continuar podrás completarlo.</p>':''}<textarea id="receipt-${b.id}" data-bill-message="${b.id}" aria-label="Mensaje de cobro para ${esc(b.clientName)}" rows="9">${esc(text)}</textarea><div class="receipt-actions">${b.status==='pending'?`<button data-status-sent="${b.id}">Marcar recibo enviado</button>`:`<span class="status status-sent">Enviado el ${formatDate(b.sentAt)}</span>`}<button class="primary" data-status-paid="${b.id}">Registrar pago recibido</button>${compact?`<button data-bill-open="${b.id}">Ver detalle y exportar</button>`:''}</div></div>`;}
+ function messageControls(b,compact=false){const text=drafts.get(b.id)??billingMessage(b),client=state().clients.find(c=>c.id===b.clientId);return `<div class="receipt-message"><div class="message-header"><div><h2>${compact?esc(b.clientName):'Mensaje para WhatsApp'}</h2><p class="notes">${compact?formatDate(b.from)+' al '+formatDate(b.to):'El texto incluye fechas, paquetes por zona y total del período.'}</p></div><div class="toolbar"><button class="primary" type="button" data-bill-wa="${b.id}">Enviar por Whatsapp</button><button data-bill-copy="${b.id}">Copiar</button></div></div>${!client?.phone?'<p class="notes">Falta el teléfono de la empresa. Al continuar podrás completarlo.</p>':''}<textarea id="receipt-${b.id}" data-bill-message="${b.id}" aria-label="Mensaje de cobro para ${esc(b.clientName)}" rows="9">${esc(text)}</textarea><div class="receipt-actions">${b.status==='pending'?`<button data-status-sent="${b.id}">Marcar recibo enviado</button>`:`<span class="status status-sent">Enviado el ${formatDate(b.sentAt)}</span>`}<button class="primary" data-status-paid="${b.id}">Registrar pago recibido</button>${compact?`<button data-bill-open="${b.id}">Ver detalle y exportar</button>`:''}</div><div class="whatsapp-send-status notes" id="send-status-${b.id}" role="status"></div></div>`;}
  function bindMessages(){
   document.querySelectorAll('[data-bill-message]').forEach(input=>input.oninput=()=>drafts.set(input.dataset.billMessage,input.value));
   document.querySelectorAll('[data-bill-copy]').forEach(b=>b.onclick=async()=>{const el=document.getElementById('receipt-'+b.dataset.billCopy);try{await navigator.clipboard.writeText(el.value);toast('Mensaje copiado.')}catch{el.select();toast('Texto seleccionado. Usá ⌘C o Ctrl+C para copiar.')}});
@@ -79,16 +79,23 @@ export function createBillingUI({getState,mutate,modal,close,toast,download,edit
   const client=state().clients.find(c=>c.id===b.clientId);
   modal('WhatsApp de la empresa',`<p class="notes">${esc(b.clientName)} · Completá el teléfono con código de país para abrir el chat correcto.</p><label class="field">Teléfono de WhatsApp<input name="whatsapp-phone" type="tel" autocomplete="tel" value="${esc(client.phone)}" placeholder="54911…" required></label>`,async f=>{
    const phone=f.get('whatsapp-phone').trim().replace(/[\s()+-]/g,'');whatsappUrl(phone,text);
-   if(await mutate(s=>{s.clients=s.clients.map(c=>c.id===client.id?{...c,phone}:c)})){
-    close();await prepareReceiptShare(b,text,phone,document.querySelector(`[data-bill-wa="${b.id}"]`));
-   }
+   const ready=mutate(s=>{s.clients=s.clients.map(c=>c.id===client.id?{...c,phone}:c)}).then(saved=>{if(saved)close();return saved});
+   await prepareReceiptShare(b,text,phone,document.querySelector(`[data-bill-wa="${b.id}"]`),ready);
   });$('#editor button[type=submit]').textContent='Guardar teléfono y continuar';
  }
- async function prepareReceiptShare(b,text,phone,button){
+ async function prepareReceiptShare(b,text,phone,button,ready=true){
   if(preparingShare)return;preparingShare=true;const label=button?.textContent;
-  if(button){button.disabled=true;button.textContent='Preparando imagen…'}
-  try{const section=document.createElement('div');section.innerHTML=receiptMarkup(b);const blob=await receiptImage(section);openReceiptShare({blob,filename:`${normalize(b.clientName)||'empresa'}-${b.from}-${b.to}-cobro.png`,text,company:b.clientName,phone});}
-  catch(error){toast(error.message||'No se pudo preparar la imagen del cobro. Volvé a intentar.')}
+  if(button){button.disabled=true;button.textContent='Preparando WhatsApp…'}
+  const show=html=>{const el=document.getElementById('send-status-'+b.id);if(el)el.innerHTML=html};
+  show('Preparando la imagen para descargar y copiar…');
+  try{
+   const result=await startReceiptSend({phone,text,ready,filename:`${normalize(b.clientName)||'empresa'}-${b.from}-${b.to}-cobro.png`,createImage:()=>{const section=document.createElement('div');section.innerHTML=receiptMarkup(b);return receiptImage(section)},download});
+   if(result.cancelled){show('No se abrió WhatsApp porque no se pudo guardar el teléfono.');return}
+   let message=result.imageError?'No se pudo generar la imagen. Podés volver a intentar.':result.copied?'Imagen copiada. En WhatsApp pegala con ⌘V o Ctrl+V.':result.downloaded?'No se pudo copiar automáticamente. Adjuntá el archivo descargado en WhatsApp.':'No se pudo copiar automáticamente. Volvé a intentar para preparar la imagen.';
+   if(result.downloaded)message+=' Descarga de imagen iniciada.';
+   if(result.downloadError)message+=' No se pudo iniciar la descarga de la imagen.';
+   show(esc(message)+(result.opened?'':` <a class="text-button" href="${esc(result.url)}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a> · El navegador no abrió la pestaña automáticamente.`));toast(message);
+  }catch(error){show(esc(error.message||'No se pudo preparar WhatsApp.'));toast(error.message||'No se pudo preparar WhatsApp.')}
   finally{preparingShare=false;if(button){button.disabled=false;button.textContent=label}}
  }
  function renderBillDetail(){
