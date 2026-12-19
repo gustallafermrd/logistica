@@ -104,3 +104,9 @@ En Envíos se muestran 100 registros por página, ordenados por fecha descendent
 En la revisión de etiquetas, la fecha de cada envío aparece junto al destinatario y el botón para determinar la zona está junto a comuna/localidad. Las fechas editadas se conservan al quitar otra etiqueta del lote. Para compartir un espacio entre cuentas, ver [autorización compartida](supabase/README.md#compartir-un-espacio-entre-cuentas).
 
 La barra lateral muestra únicamente la navegación: se retiraron los controles de respaldo y el estado de guardado. La numeración de liquidaciones se conserva internamente y se omite de la interfaz, los mensajes y las exportaciones visibles; las empresas y períodos identifican los comprobantes. El nombre de la empresa encabeza tanto el detalle de cobro como su imagen descargada. Los botones de WhatsApp y registro de pago comparten el mismo estilo verde.
+
+## Compartir imagen y mensaje por WhatsApp
+
+En Cobros y Mensajes, **Enviar por Whatsapp** prepara el PNG del mismo comprobante y el texto actual, incluyendo las ediciones del mensaje. Se abre una vista con la imagen, la empresa y el teléfono. Si el navegador permite compartir archivos, **Compartir imagen y mensaje** abre el selector del sistema: la operadora elige WhatsApp y confirma el contacto. La aplicación receptora puede omitir el texto; **Copiar mensaje** queda disponible.
+
+En equipos sin esa opción, **Descargar imagen** y **Abrir WhatsApp** permiten abrir el chat de la empresa con el texto preparado y adjuntar manualmente el PNG con el clip. `wa.me` no admite adjuntar un archivo. Cancelar el selector no envía contenido ni descarga archivos automáticamente. Abrir o compartir tampoco marca el recibo como enviado ni pagado. La generación de imágenes sigue siendo local, sin subir el PNG a Supabase ni usar la API de WhatsApp Business.
