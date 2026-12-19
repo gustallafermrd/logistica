@@ -1,4 +1,4 @@
-import {validateBills} from './billing.js';
+import {validateBills,assignedShipmentIds,validDate} from './billing.js';
 export const sourceLabels={mercadolibre:'Mercado Libre',other:'No Mercado Libre',unspecified:'Sin clasificar'};
 export const shipmentSource=r=>r.source||'unspecified';
 import {normalize,amount,validateState as validateV1} from './core.js';
@@ -38,4 +38,19 @@ export function suggestLocality(text,zones){
  const longest=matches.filter(x=>!matches.some(y=>y.key!==x.key&&y.key.includes(x.key)&&y.key.length>x.key.length));
  const unique=[...new Map(longest.map(x=>[x.zoneId+'|'+x.key,x])).values()];
  return {candidates:unique,zoneId:unique.length===1?unique[0].zoneId:'',commune:unique.length===1?unique[0].commune:''};
+}
+
+export function editShipment(state,id,values){
+ const original=state.shipments.find(r=>r.id===id);if(!original)throw Error('El envío ya no existe.');
+ if(assignedShipmentIds(state).has(id))throw Error('Este envío pertenece a una liquidación. Anulá primero el cobro para poder editarlo.');
+ if(!validDate(values.date))throw Error('Ingresá una fecha válida.');
+ const c=state.clients.find(c=>c.id===values.clientId),z=state.zones.find(z=>z.id===values.zoneId);
+ if(!c||!z)throw Error('Seleccioná una empresa y una zona.');
+ if(values.commune&&!z.communes.includes(values.commune)&&!(original.zoneId===z.id&&original.commune===values.commune))throw Error('La comuna no pertenece a la zona seleccionada.');
+ if(!Object.hasOwn(sourceLabels,values.source))throw Error('Elegí un origen de paquete válido.');
+ const samePricing=original.clientId===c.id&&(original.zoneId===z.id||(!original.zoneId&&original.zone===z.name));
+ const legacy=!!original.legacy&&samePricing,mode=legacy?original.mode:'fixed',rate=samePricing?original.rate:c.rates[z.id];
+ if(rate==null)throw Error(`Falta la tarifa de ${c.name} para ${z.name}. Completala en Empresas.`);
+ const total=legacy?amount(mode,rate,values.quantity):fixedTotal(rate,values.quantity);
+ return {...original,...values,id:original.id,zone:z.name,mode,rate,total,legacy};
 }
