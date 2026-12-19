@@ -7,6 +7,18 @@
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "test": "node --test",
-    "build": "node build.mjs"
+    "build": "node vendor.mjs && node build.mjs",
+    "predev": "node vendor.mjs",
+    "prestart": "node vendor.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

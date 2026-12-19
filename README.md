@@ -1,18 +1,19 @@
 # Ronda · cobros logísticos
 
-Aplicación estática para liquidar envíos con una tarifa fija por empresa y zona. Sin cuentas, backend ni servicios de IA pagos. Datos guardados en el navegador, importes en ARS.
+Aplicación estática para liquidar envíos con una tarifa fija por empresa y zona. Acceso privado de una operadora y persistencia en Supabase, sin servicios de IA pagos. Importes en ARS.
 
 ## Ejecutar y comprobar
 
-Requiere Node.js 18 o superior, sin dependencias de instalación.
+Requiere Node.js 22 y las dependencias indicadas en el archivo de bloqueo.
 
 ```sh
+npm ci
 npm run dev
 npm test
 npm run build
 ```
 
-Servidor local: http://localhost:3000. El build genera `dist/` con los doce archivos públicos de la aplicación. `vercel.json` configura Framework Preset Other, build `npm run build` y salida `dist/`, sin funciones Node.js. `server.mjs` es exclusivamente para desarrollo local.
+Servidor local: http://localhost:3000. El build genera `dist/` con los módulos públicos y el SDK de Supabase empaquetado. `vercel.json` configura Framework Preset Other, instalación `npm ci`, build `npm run build` y salida `dist/`, sin funciones Node.js. `server.mjs` es exclusivamente para desarrollo local.
 
 ## Modelo de cobro
 
@@ -86,7 +87,7 @@ Los datos demo usan una clave de almacenamiento independiente (`ronda-demo-cobro
 
 ## Almacenamiento y respaldo
 
-Los envíos, liquidaciones y pagos se guardan en localStorage, incluidos en el respaldo JSON. No hay borrado automático por antigüedad. Supabase es el próximo paso; esta versión todavía no sincroniza ni proporciona persistencia remota. Borrar los datos del navegador elimina los datos locales, por lo que se recomienda descargar respaldos regularmente.
+Empresas, tarifas, envíos, liquidaciones y pagos se guardan en Supabase después de iniciar sesión y activar el esquema. Consultá [la instalación y migración](supabase/README.md). La demo permanece en localStorage. No hay borrado automático por antigüedad. Los respaldos JSON incluyen el estado completo; la copia local previa a la migración se conserva. La web solo confirma un guardado cuando responde la base de datos.
 
 Los respaldos anteriores sin liquidaciones de cobro siguen siendo importables. La migración conserva empresas, contactos y envíos históricos. Las antiguas tarifas por peso o distancia no se convierten en precios fijos nuevos. Se conserva una copia del estado v1 bajo `ronda-respaldo-v1`.
 

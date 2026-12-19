@@ -8,3 +8,5 @@ coverage/
 dist/
 .vercel/
 private-data/
+
+vendor/
