@@ -114,3 +114,13 @@ Durante el mismo click se inicia la copia de **la imagen PNG** al portapapeles y
 Si falta el teléfono o es inválido, se solicita únicamente ese dato. Después de guardarlo, se pulsa **Enviar por Whatsapp** para abrir el enlace con un click nuevo, sin depender de permisos de ventanas emergentes tras una petición de red. No se utiliza un selector de compartir, ni se sube la imagen a Supabase ni se envía automáticamente un mensaje por la API de WhatsApp Business. Abrir WhatsApp no marca el cobro como enviado o pagado.
 
 La marca visible es **Logistica**, con **Buenos Aires** debajo. El panel lateral usa SVG locales de [Lucide](https://lucide.dev/icons/): paquete, edificios, recibo, mapa con ubicación y burbuja de mensajes. Su licencia se conserva en `icons-LICENSE.txt`.
+
+## Nuevas cargas de envíos
+
+La sección de carga ofrece **Subir imágenes o PDF**, **Carga masiva Excel** y **Envío individual**. La plantilla Excel se descarga desde su modal; admite `.xlsx` y `.xls`, una hoja, hasta 5.000 filas y 10 MB. Incluye empresa, fecha, zona/localidad, destinatario, dirección, referencia, cantidad y origen Mercado Libre. Se calculan las tarifas del catálogo y se revisa todo antes de guardar. Los errores bloquean la importación completa.
+
+Los PDF admiten una etiqueta por página, hasta 20 MB por archivo y 30 etiquetas en total por lote (contando también imágenes). Se leen sus textos y se representan las páginas con PDF.js; para páginas escaneadas se utiliza el mismo OCR que con las fotos. PDF con contraseña, dañados o con demasiadas páginas no se importan. Siempre se revisan empresa, dirección, zona y tarifa antes de confirmar. Los lectores Excel/PDF se incluyen en los archivos estáticos; no hay procesamiento de documentos en el servidor.
+
+Los nombres se comparan sin distinguir mayúsculas/minúsculas y normalizando Unicode, tanto dentro de un lote como frente a archivos ya confirmados. Se registran solo después del guardado exitoso; se mantienen en Supabase y respaldos, incluso si se elimina un envío. En PDF con páginas quitadas, guardar las restantes registra el nombre del PDF completo. El control es por nombre: renombrar un mismo contenido evita esa coincidencia; las cargas históricas que no conservaron su nombre no pueden detectarse retroactivamente. Las fotos/PDF originales no se almacenan en Supabase.
+
+**Quitar etiqueta del lote** aparece en rojo y requiere confirmación; cancelar conserva la foto y aceptar preserva las correcciones del resto del lote. El footer enlaza **simplificIA** a https://simplificia.com.ar.

@@ -9,6 +9,7 @@ export function fixedTotal(rate,quantity=1){if(!Number.isFinite(rate)||rate<0||!
 export function validateState(s){
  if(s?.version===1)return migrate(validateV1(s));
  if(!s||s.version!==2||!['zones','clients','shipments'].every(k=>Array.isArray(s[k])&&s[k].length<50000))throw Error('El respaldo no tiene el formato esperado.');
+ if(s.uploadedFiles!==undefined&&(!Array.isArray(s.uploadedFiles)||s.uploadedFiles.length>50000||!s.uploadedFiles.every(n=>typeof n==='string'&&n.trim())))throw Error('Registro de archivos inválido.');
  for(const list of [s.zones,s.clients,s.shipments])if(!list.every(x=>x&&typeof x.id==='string'&&/^[a-zA-Z0-9_-]+$/.test(x.id))||new Set(list.map(x=>x.id)).size!==list.length)throw Error('Identificadores inválidos.');
  if(!s.zones.every(z=>typeof z.name==='string'&&z.name.trim()&&Array.isArray(z.communes)&&z.communes.every(c=>typeof c==='string'&&c.trim())))throw Error('Zonas o comunas inválidas.');
  if(!s.clients.every(c=>typeof c.name==='string'&&c.name.trim()&&typeof c.phone==='string'&&(!c.aliases||Array.isArray(c.aliases)&&c.aliases.every(a=>typeof a==='string'))&&c.rates&&typeof c.rates==='object'&&!Array.isArray(c.rates)&&Object.entries(c.rates).every(([id,r])=>s.zones.some(z=>z.id===id)&&(r===null||(Number.isFinite(r)&&r>=0)))))throw Error('Empresas o tarifas inválidas.');

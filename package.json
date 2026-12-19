@@ -13,7 +13,9 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",
-    "html-to-image": "1.11.13"
+    "html-to-image": "1.11.13",
+    "pdfjs-dist": "6.5.438",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",

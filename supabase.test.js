@@ -5,7 +5,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {initialState,createShipment,validateState} from './model.js';
 import {createBill,markBillSent,markBillPaid,voidBill} from './billing.js';
 const owner='00000000-0000-4000-8000-000000000001',stranger='00000000-0000-4000-8000-000000000002';
-function fixture(){const s=initialState();s.zones[0].communes=['Caballito','La Boca'];s.clients=[{id:'empresa',name:'Empresa de prueba',phone:'',rates:{caba:3900,gba1:null}}];s.shipments=[createShipment(s,{clientId:'empresa',zoneId:'caba',quantity:2,date:'2026-12-01',source:'mercadolibre'}),createShipment(s,{clientId:'empresa',zoneId:'caba',date:'2026-12-02'})];return s;}
+function fixture(){const s=initialState();s.uploadedFiles=['etiqueta-1.jpg'];s.zones[0].communes=['Caballito','La Boca'];s.clients=[{id:'empresa',name:'Empresa de prueba',phone:'',rates:{caba:3900,gba1:null}}];s.shipments=[createShipment(s,{clientId:'empresa',zoneId:'caba',quantity:2,date:'2026-12-01',source:'mercadolibre'}),createShipment(s,{clientId:'empresa',zoneId:'caba',date:'2026-12-02'})];return s;}
 test('Supabase: permisos, persistencia transaccional, históricos y prevención de cobros duplicados',async t=>{
  const db=new PGlite();
  try{
