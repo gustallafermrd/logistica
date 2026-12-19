@@ -73,3 +73,20 @@ a.button:hover{background:#32654f}
 .import-panel .hint{grid-row:8}
 .mercadolibre-badge{background:#fff3ac;color:#6f5900}
 @media(max-width:760px){.import-panel #paste{grid-row:6}.import-panel #demo-text{grid-row:7}.import-panel #ocr-status{grid-row:8}.import-panel .hint{grid-row:9}}
+.header-actions{display:flex;align-items:center;gap:20px}.header-actions button{font-size:11px}
+.demo-mode main{border-top:4px solid #b5cf77}.demo-mode .demo{background:#d7ed9d;color:#38521d}
+.demo-notice{margin:24px 0 -14px;font-weight:500}.demo-notice[hidden]{display:none}
+.status{display:inline-block;border-radius:5px;padding:5px 9px;font-size:10px;font-weight:500;white-space:nowrap}
+.status-pending,.status-unbilled{background:#f8efda;color:#94632b}.status-sent{background:#e4edf4;color:#466a87}.status-paid{background:#e5efdd;color:#4c7739}.status-void{background:#f0e7e3;color:#956454}
+.segmented{display:flex;gap:4px;flex-wrap:wrap;background:#f1f3eb;border-radius:7px;padding:4px}.segmented button{background:transparent;border:0;font-size:12px;padding:8px 12px}.segmented button.selected{background:#fff;box-shadow:0 1px 4px #243c2510}
+.text-button{padding:0;border:0;background:transparent;font-size:11px;color:#45664b;text-decoration:underline;text-underline-offset:3px}.back-link{margin-bottom:22px;text-decoration:none;font-size:12px}
+.billing-total{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px;background:#f8faf3;border-top:1px solid var(--line);font-weight:500}
+.zone-summary tfoot td{background:#f1f5e8;border-top:1px solid var(--line);padding:17px 18px;font-weight:700}.zone-summary td{vertical-align:top;line-height:1.6}
+.period-form{display:flex;gap:14px;align-items:end;padding:0 20px 20px;flex-wrap:wrap}.period-form .field{margin:18px 0 0;min-width:160px}.period-form .quick-periods{width:100%;margin:0}
+.quick-periods{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}.quick-periods button{font-size:11px;padding:7px 10px;background:#f3f5ed}
+.account-history{margin-top:24px}.period-panel .panel-head p{margin:7px 0 0}.padded{padding:0 20px 15px}
+.receipt-top{display:flex;justify-content:space-between;align-items:center;padding:30px 30px 20px}.receipt-top h2{font:600 30px 'Manrope',sans-serif;letter-spacing:-1px;margin:9px 0}.receipt-top p{color:var(--muted);margin:0;font-size:13px}
+.receipt-period{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:20px;padding:20px 30px 28px}.receipt-period small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.receipt-period strong{display:block;font:600 19px 'Manrope',sans-serif;margin-top:10px}.receipt-period>div:last-child strong{font-size:26px}
+.receipt-timeline{display:flex;gap:12px 24px;flex-wrap:wrap;padding:20px 30px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
+.receipt-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 30px 24px}.receipt-message .receipt-actions{padding:16px 0 0}.receipt-message textarea{display:block;background:#f8faf4}.billing-stats .stat strong{font-size:clamp(22px,2.6vw,32px)}
+@media(max-width:760px){.header-actions{gap:10px}.header-actions button{font-size:10px;padding:8px}.billing-total{align-items:stretch;flex-direction:column}.receipt-period{grid-template-columns:1fr 1fr;padding:20px}.receipt-period>div:first-child{grid-column:1/-1}.receipt-period strong{font-size:17px}.receipt-top{padding:20px}.receipt-actions,.receipt-timeline{padding-left:20px;padding-right:20px}.period-form .field{flex:1;min-width:130px}.segmented button{font-size:11px}.billing-stats .stat strong{font-size:24px}}

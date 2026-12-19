@@ -1,9 +1,10 @@
+import {validateBills} from './billing.js';
 export const sourceLabels={mercadolibre:'Mercado Libre',other:'No Mercado Libre',unspecified:'Sin clasificar'};
 export const shipmentSource=r=>r.source||'unspecified';
 import {normalize,amount,validateState as validateV1} from './core.js';
 export const canonicalZone=name=>({caba:'caba',gba1:'gba1',zona1:'gba1',gba2:'gba2',zona2:'gba2',gba3:'gba3',zona3:'gba3'}[normalize(name)]||normalize(name));
 export const baseZones=()=>['CABA','GBA 1','GBA 2','GBA 3'].map(name=>({id:canonicalZone(name),name,communes:[]}));
-export const initialState=()=>({version:2,zones:baseZones(),clients:[],shipments:[]});
+export const initialState=()=>({version:2,zones:baseZones(),clients:[],shipments:[],bills:[]});
 export function fixedTotal(rate,quantity=1){if(!Number.isFinite(rate)||rate<0||!Number.isSafeInteger(quantity)||quantity<1)throw Error('Ingresá una tarifa válida y una cantidad entera de envíos.');const total=Math.round(rate*quantity*100)/100;if(!Number.isSafeInteger(Math.round(total*100)))throw Error('El importe es demasiado grande.');return total;}
 export function validateState(s){
  if(s?.version===1)return migrate(validateV1(s));
@@ -12,11 +13,11 @@ export function validateState(s){
  if(!s.zones.every(z=>typeof z.name==='string'&&z.name.trim()&&Array.isArray(z.communes)&&z.communes.every(c=>typeof c==='string'&&c.trim())))throw Error('Zonas o comunas inválidas.');
  if(!s.clients.every(c=>typeof c.name==='string'&&c.name.trim()&&typeof c.phone==='string'&&(!c.aliases||Array.isArray(c.aliases)&&c.aliases.every(a=>typeof a==='string'))&&c.rates&&typeof c.rates==='object'&&!Array.isArray(c.rates)&&Object.entries(c.rates).every(([id,r])=>s.zones.some(z=>z.id===id)&&(r===null||(Number.isFinite(r)&&r>=0)))))throw Error('Empresas o tarifas inválidas.');
  if(!s.shipments.every(r=>(r.source===undefined||Object.hasOwn(sourceLabels,r.source))&&s.clients.some(c=>c.id===r.clientId)&&typeof r.zone==='string'&&typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(r.total)&&r.total===(r.legacy?amount(r.mode,r.rate,r.quantity):fixedTotal(r.rate,r.quantity))))throw Error('Liquidaciones inválidas.');
- return s;
+ return validateBills(s);
 }
 function migrate(old){
  const zones=baseZones();
- return {version:2,zones,migratedFromV1:true,clients:old.clients.map(c=>{
+ return {version:2,zones,bills:[],migratedFromV1:true,clients:old.clients.map(c=>{
    const z=old.zones.find(z=>z.id===c.zoneId),id=canonicalZone(z.name);
    return {id:c.id,name:c.name,phone:c.phone,rates:z.mode==='fixed'&&zones.some(x=>x.id===id)?{[id]:z.rate}:{},legacyPricing:{zone:z.name,mode:z.mode,rate:z.rate}};
  }),shipments:old.shipments.map(r=>({...r,legacy:true}))};

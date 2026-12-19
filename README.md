@@ -12,7 +12,7 @@ npm test
 npm run build
 ```
 
-Servidor local: http://localhost:3000. El build genera `dist/` con los nueve archivos públicos de la aplicación. `vercel.json` configura Framework Preset Other, build `npm run build` y salida `dist/`, sin funciones Node.js. `server.mjs` es exclusivamente para desarrollo local.
+Servidor local: http://localhost:3000. El build genera `dist/` con los doce archivos públicos de la aplicación. `vercel.json` configura Framework Preset Other, build `npm run build` y salida `dist/`, sin funciones Node.js. `server.mjs` es exclusivamente para desarrollo local.
 
 ## Modelo de cobro
 
@@ -66,16 +66,32 @@ Tesseract.js 5.1.1 se descarga desde jsDelivr al seleccionar imágenes. El motor
 
 El OCR no garantiza la lectura de texto borroso, reflejos u oculto. Las direcciones y zonas se revisan manualmente antes de liquidar. No usa geocodificación externa ni adivina una empresa sin marca o precio en el catálogo. Las fotos y datos reales usados para probar se mantienen fuera de Git y del build.
 
-## Liquidaciones, mensajes y respaldo
+## Cuentas por empresa, liquidaciones y pagos
 
-- El CSV de liquidaciones respeta los filtros activos e incluye empresa, zona, comuna, destinatario, cantidad, tarifa y total.
-- Los mensajes agrupan todos los envíos registrados por empresa. No hay seguimiento de pagos ni períodos de liquidación cerrados en esta versión.
-- «Enviar por Whatsapp» abre un enlace `wa.me` con número internacional y texto editado; WhatsApp y el navegador deciden si usar la app instalada o la web. El usuario confirma el envío. «Copiar» permite copiar por separado.
-- Descargar respaldos JSON regularmente. Borrar los datos del navegador elimina los datos locales; no hay sincronización entre dispositivos ni entre localhost y el dominio publicado.
-- La migración desde la versión anterior conserva empresas, teléfonos y cobros históricos. Las tarifas por peso o distancia se archivan como información anterior y no se convierten en precios fijos nuevos. Se conserva una copia del estado v1 en localStorage bajo `ronda-respaldo-v1`. Los respaldos antiguos siguen siendo importables.
+- En **Empresas**, la vista de cobros separa lo que está por liquidar, lo pendiente de pago y lo pagado. «Ver empresa» abre su detalle: selector de fechas, desglose por zona y origen, envíos del período e historial completo de liquidaciones. La pestaña «Tarifas y contactos» conserva la edición del catálogo.
+- Cada empresa puede configurar cobro semanal, cada 15 días o mensual. Los accesos rápidos seleccionan los últimos 7 o 15 días, ambos extremos incluidos, o el mes actual hasta hoy. Las fechas siempre se pueden ajustar manualmente.
+- **Generar una liquidación** captura una instantánea con los envíos no asignados de esa empresa, período y origen. Reserva esos envíos inmediatamente, por lo que no vuelven a incluirse aunque otro período se superponga. Los envíos ingresados más tarde con fechas de un período ya liquidado pueden generar un cobro adicional sin duplicar los anteriores.
+- El detalle agrupa cantidad de paquetes y subtotal por zona, distingue Mercado Libre y los demás orígenes y conserva las tarifas efectivamente aplicadas. Registros antiguos por peso/distancia cuentan como un paquete por registro, sin confundir kilos con paquetes.
+- Los estados son **Pendiente → Enviado → Pagado**. Abrir WhatsApp o copiar el mensaje no cambia el estado: el usuario marca que ya envió el recibo y, cuando recibe el dinero, registra el pago total con fecha y referencia opcional. También se permite registrar directamente un pago completo sin envío previo.
+- Los cobros pagados desaparecen de Mensajes y permanecen en Procesados e historial. No se pueden eliminar sus envíos. Cambiar los precios o el nombre de una empresa no altera la instantánea del recibo.
+- Una liquidación pendiente o enviada se puede **anular con motivo**, conservando el historial y liberando los envíos. No se anulan cobros pagados en esta versión. No hay pagos parciales.
+- El detalle ofrece resumen CSV por zona, detalle CSV de envíos y mensaje TXT. WhatsApp incluye el período, cantidad y subtotal por zona, paquetes totales y total a abonar. Requiere un número de empresa válido para abrir `wa.me`; no envía automáticamente mensajes.
+- Se validan los respaldos para impedir referencias duplicadas a un mismo envío y totales incoherentes. Una pestaña con una versión desactualizada de los datos no sobrescribe silenciosamente los cambios de otra pestaña: se solicita recargar.
+
+## Demo de cobros
+
+El botón **Probar demo de cobros** abre tres empresas ficticias con modalidades semanal, cada 15 días y mensual; incluye envíos por las cuatro zonas, orígenes diferentes y recibos pendientes, enviados y pagados. También se puede abrir `/?demo=billing`.
+
+Los datos demo usan una clave de almacenamiento independiente (`ronda-demo-cobros-v1`). «Volver a mis datos» restaura el contexto real; «Reiniciar demo» restablece los ejemplos. Los datos reales no se reemplazan al probar cobros o pagos ficticios.
+
+## Almacenamiento y respaldo
+
+Los envíos, liquidaciones y pagos se guardan en localStorage, incluidos en el respaldo JSON. No hay borrado automático por antigüedad. Supabase es el próximo paso; esta versión todavía no sincroniza ni proporciona persistencia remota. Borrar los datos del navegador elimina los datos locales, por lo que se recomienda descargar respaldos regularmente.
+
+Los respaldos anteriores sin liquidaciones de cobro siguen siendo importables. La migración conserva empresas, contactos y envíos históricos. Las antiguas tarifas por peso o distancia no se convierten en precios fijos nuevos. Se conserva una copia del estado v1 bajo `ronda-respaldo-v1`.
 
 Vercel Hobby restringe su uso a proyectos personales no comerciales: https://vercel.com/docs/plans/hobby.
 
 ## Paquetes de Mercado Libre
 
-La casilla «Paquetes de Mercado Libre» clasifica el lote de fotos antes de leerlo. La revisión permite corregir el origen por etiqueta si el lote está mezclado. También se puede indicar en el registro manual. Se guarda en cada envío, se muestra y filtra en Liquidaciones, y se incluye en el CSV, mensajes y respaldos. Los envíos anteriores sin este dato se muestran como «Sin clasificar», sin suponer que son de Mercado Libre o de otro origen. La clasificación no cambia las tarifas vigentes de empresa y zona.
+La casilla «Paquetes de Mercado Libre» clasifica el lote de fotos antes de leerlo. La revisión permite corregir el origen por etiqueta si el lote está mezclado. También se puede indicar en el registro manual. Se guarda en cada envío, se muestra y filtra en Envíos, y se incluye en el CSV, mensajes y respaldos. Los envíos anteriores sin este dato se muestran como «Sin clasificar», sin suponer que son de Mercado Libre o de otro origen. La clasificación no cambia las tarifas vigentes de empresa y zona.
