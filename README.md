@@ -1,4 +1,4 @@
-# Ronda · cobros logísticos
+# Logistica · cobros logísticos
 
 Aplicación estática para liquidar envíos con una tarifa fija por empresa y zona. Acceso privado para cuentas autorizadas y persistencia en Supabase, sin servicios de IA pagos. Importes en ARS.
 
@@ -112,3 +112,5 @@ En Cobros y Mensajes, **Enviar por Whatsapp** es un enlace HTML directo al chat 
 Durante el mismo click se inicia la copia de **la imagen PNG** al portapapeles y se genera y descarga el comprobante en paralelo. Si la copia se confirma, se puede pegar con ⌘V o Ctrl+V. El texto preparado no reemplaza la imagen del portapapeles. Si la copia no está disponible o es rechazada, se conserva la descarga. Debajo del mensaje aparece el resultado y otro enlace directo **Abrir WhatsApp**.
 
 Si falta el teléfono o es inválido, se solicita únicamente ese dato. Después de guardarlo, se pulsa **Enviar por Whatsapp** para abrir el enlace con un click nuevo, sin depender de permisos de ventanas emergentes tras una petición de red. No se utiliza un selector de compartir, ni se sube la imagen a Supabase ni se envía automáticamente un mensaje por la API de WhatsApp Business. Abrir WhatsApp no marca el cobro como enviado o pagado.
+
+La marca visible es **Logistica**, con **Buenos Aires** debajo. El panel lateral usa SVG locales de [Lucide](https://lucide.dev/icons/): paquete, edificios, recibo, mapa con ubicación y burbuja de mensajes. Su licencia se conserva en `icons-LICENSE.txt`.

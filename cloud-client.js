@@ -2,7 +2,7 @@ import {createClient} from './vendor/supabase.js';
 import {supabaseUrl,supabasePublishableKey} from './public-config.js';
 export const supabase=createClient(supabaseUrl,supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 export function cloudError(error){
- if(error?.code==='PGRST202'||error?.code==='42P01')return 'Falta instalar la estructura de Ronda en Supabase. Ejecutá el archivo de instalación en SQL Editor y volvé a intentar.';
+ if(error?.code==='PGRST202'||error?.code==='42P01')return 'Falta instalar la estructura de Logistica en Supabase. Ejecutá el archivo de instalación en SQL Editor y volvé a intentar.';
  if(error?.code==='42501')return 'Esta cuenta no está autorizada. Revisá que esté confirmada y agregada como operadora con el archivo de autorización.';
  if(error?.code==='40001')return 'Los datos cambiaron en otra pestaña o equipo. Actualizá los datos antes de volver a guardar.';
  if(error?.message==='Invalid login credentials')return 'Correo o contraseña incorrectos.';
