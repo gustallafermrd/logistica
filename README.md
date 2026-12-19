@@ -56,7 +56,7 @@ Zonas muestra una tabla de localidades ordenada inicialmente de A a Z. Permite b
 ## Etiquetas y lectura de texto
 
 1. Elegir opcionalmente la empresa del lote como referencia. Sin selección se intenta detectar la marca impresa.
-2. Seleccionar hasta 30 fotos de 15 MB cada una (JPG, PNG o WEBP), con una etiqueta por imagen.
+2. Seleccionar imágenes y PDF juntos en un mismo lote, hasta 100 etiquetas en total. Cada imagen o página de PDF equivale a una etiqueta; las fotos JPG/PNG/WEBP admiten hasta 15 MB por archivo.
 3. El lector busca la región de papel, normaliza el contraste y prueba las cuatro orientaciones. Compara distintos modos de lectura, la foto completa y una versión de contraste adaptativo; si la lectura es débil prueba también inclinaciones de ±12°. Combina los campos complementarios de lecturas con la misma orientación.
 4. La revisión muestra empresa, destinatario, dirección, referencia, zona, comuna y tarifa. El texto OCR y la foto quedan dentro de detalles opcionales, no como información principal.
 5. Se prioriza la sección Dirección de entrega o Localidad, separándola de la cobertura comercial como «envío CABA y GBA». CABA y Capital Federal identifican la zona aunque no se lea un barrio. Las localidades repetidas o los resultados contradictorios requieren selección manual. Una coincidencia con una errata de un carácter se presenta como sugerencia para revisar.
@@ -119,7 +119,7 @@ La marca visible es **Logistica**, con **Buenos Aires** debajo. El panel lateral
 
 La sección de carga ofrece **Subir imágenes o PDF**, **Carga masiva Excel** y **Envío individual**. La plantilla Excel se descarga desde su modal; admite `.xlsx` y `.xls`, una hoja, hasta 5.000 filas y 10 MB. Incluye empresa, fecha, zona/localidad, destinatario, dirección, referencia, cantidad y origen Mercado Libre. Se calculan las tarifas del catálogo y se revisa todo antes de guardar. Los errores bloquean la importación completa.
 
-Los PDF admiten una etiqueta por página, hasta 20 MB por archivo y 30 etiquetas en total por lote (contando también imágenes). Se leen sus textos y se representan las páginas con PDF.js; para páginas escaneadas se utiliza el mismo OCR que con las fotos. PDF con contraseña, dañados o con demasiadas páginas no se importan. Siempre se revisan empresa, dirección, zona y tarifa antes de confirmar. Los lectores Excel/PDF se incluyen en los archivos estáticos; no hay procesamiento de documentos en el servidor.
+Los PDF admiten una etiqueta por página, hasta 20 MB por archivo y 100 etiquetas en total por lote (contando también imágenes). Se leen sus textos y se representan las páginas con PDF.js; para páginas escaneadas se utiliza el mismo OCR que con las fotos. PDF con contraseña, dañados o con demasiadas páginas no se importan. Siempre se revisan empresa, dirección, zona y tarifa antes de confirmar. Los lectores Excel/PDF se incluyen en los archivos estáticos; no hay procesamiento de documentos en el servidor.
 
 Los nombres se comparan sin distinguir mayúsculas/minúsculas y normalizando Unicode, tanto dentro de un lote como frente a archivos ya confirmados. Se registran solo después del guardado exitoso; se mantienen en Supabase y respaldos, incluso si se elimina un envío. En PDF con páginas quitadas, guardar las restantes registra el nombre del PDF completo. El control es por nombre: renombrar un mismo contenido evita esa coincidencia; las cargas históricas que no conservaron su nombre no pueden detectarse retroactivamente. Las fotos/PDF originales no se almacenan en Supabase.
 
