@@ -4,6 +4,7 @@ create schema if not exists private;
 create table if not exists private.ronda_operators (
  user_id uuid primary key references auth.users(id), added_at timestamptz not null default now()
 );
+alter table private.ronda_operators add column if not exists workspace_owner_id uuid references auth.users(id);
 create table if not exists private.ronda_versions (
  owner_id uuid primary key references auth.users(id), revision bigint not null default 0,
  metadata jsonb not null default '{"version":2}'::jsonb,
@@ -69,11 +70,18 @@ language sql stable security definer set search_path='' as $$
  select exists(select 1 from private.ronda_operators o join auth.users u on u.id=o.user_id
  where o.user_id=(select auth.uid()) and u.email_confirmed_at is not null);
 $$;
+create or replace function private.ronda_workspace_owner() returns uuid
+language sql stable security definer set search_path='' as $$
+ select coalesce(o.workspace_owner_id,o.user_id)
+ from private.ronda_operators o join auth.users u on u.id=o.user_id
+ where o.user_id=(select auth.uid()) and u.email_confirmed_at is not null;
+$$;
 create or replace function private.ronda_require_operator() returns uuid
 language plpgsql stable security definer set search_path='' as $$
+declare workspace_id uuid:=private.ronda_workspace_owner();
 begin
- if not private.ronda_is_operator() then raise exception 'Acceso no autorizado a Ronda.' using errcode='42501'; end if;
- return auth.uid();
+ if workspace_id is null then raise exception 'Acceso no autorizado a Ronda.' using errcode='42501';end if;
+ return workspace_id;
 end;
 $$;
 
@@ -84,13 +92,13 @@ do $$ declare t text; begin
   execute format('revoke all on public.%I from anon, authenticated',t);
   execute format('grant select on public.%I to authenticated',t);
   execute format('drop policy if exists ronda_owner_read on public.%I',t);
-  execute format('create policy ronda_owner_read on public.%I for select to authenticated using (owner_id=(select auth.uid()) and (select private.ronda_is_operator()))',t);
+  execute format('create policy ronda_owner_read on public.%I for select to authenticated using (owner_id=(select private.ronda_workspace_owner()))',t);
  end loop;
 end $$;
 revoke all on private.ronda_operators,private.ronda_versions from public,anon,authenticated;
 grant usage on schema public,private to authenticated;
-revoke all on function private.ronda_is_operator(),private.ronda_require_operator() from public,anon;
-grant execute on function private.ronda_is_operator(),private.ronda_require_operator() to authenticated;
+revoke all on function private.ronda_is_operator(),private.ronda_workspace_owner(),private.ronda_require_operator() from public,anon;
+grant execute on function private.ronda_is_operator(),private.ronda_workspace_owner(),private.ronda_require_operator() to authenticated;
 
 create or replace function private.ronda_load_state() returns jsonb
 language plpgsql security definer set search_path='' as $$

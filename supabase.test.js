@@ -51,5 +51,19 @@ test('Supabase: permisos, persistencia transaccional, históricos y prevención 
    await as('authenticated',owner);assert.deepEqual((await load()).state,s);
    await db.exec('reset role');await db.exec(`update auth.users set email_confirmed_at=null where id='${stranger}'`);await as('authenticated',stranger);await assert.rejects(load,/autorizado/);
   });
+  await t.test('una colaboradora autorizada comparte el espacio y su revisión, sin acceso a espacios ajenos',async()=>{
+   const member='00000000-0000-4000-8000-000000000003';
+   await db.exec('reset role');await db.exec(`insert into auth.users values('${member}','colaboradora@example.invalid',now());`);
+   await db.exec(await readFile(new URL('./supabase/shared-workspace.sql',import.meta.url),'utf8'));
+   const authorize=(await readFile(new URL('./supabase/authorize-shared-user.sql',import.meta.url),'utf8')).replaceAll('OWNER_EMAIL','operadora@example.invalid').replaceAll('MEMBER_EMAIL','colaboradora@example.invalid');
+   await db.exec(authorize);await db.exec(authorize); // habilitación repetible
+   await as('authenticated',member);assert.deepEqual((await load()).state,s);assert.ok((await db.query('select * from public.ronda_payments')).rows.length>0);await assert.rejects(db.query('update private.ronda_operators set workspace_owner_id=null'),/permission denied/);
+   const oldRevision=revision;s.clients[0].phone='5491112345678';revision=(await save(s,revision)).revision;
+   await as('authenticated',owner);assert.deepEqual((await load()).state,s);await assert.rejects(save(s,oldRevision),/REVISION_CONFLICT/);
+   await db.exec('reset role');await db.exec(`update auth.users set email_confirmed_at=now() where id='${stranger}'`);
+   await as('authenticated',stranger);assert.deepEqual((await load()).state,initialState());assert.equal((await db.query('select * from public.ronda_payments')).rows.length,0);
+   await db.exec('reset role');await assert.rejects(db.exec(authorize.replaceAll('colaboradora@example.invalid','otro@example.invalid')),/datos propios/);
+   await db.exec(`delete from private.ronda_operators where user_id='${member}'`);await as('authenticated',member);await assert.rejects(load,/autorizado/);await assert.rejects(save(s,revision),/autorizado/);assert.equal((await db.query('select * from public.ronda_companies')).rows.length,0);
+  });
  }finally{await db.close();}
 });

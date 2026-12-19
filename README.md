@@ -1,6 +1,6 @@
 # Ronda · cobros logísticos
 
-Aplicación estática para liquidar envíos con una tarifa fija por empresa y zona. Acceso privado de una operadora y persistencia en Supabase, sin servicios de IA pagos. Importes en ARS.
+Aplicación estática para liquidar envíos con una tarifa fija por empresa y zona. Acceso privado para cuentas autorizadas y persistencia en Supabase, sin servicios de IA pagos. Importes en ARS.
 
 ## Ejecutar y comprobar
 
@@ -100,3 +100,5 @@ La casilla «Paquetes de Mercado Libre» clasifica el lote de fotos antes de lee
 ## Listado de envíos y comprobante visual
 
 En Envíos se muestran 100 registros por página, ordenados por fecha descendente; a igual fecha, primero el último cargado. Los filtros reinician la página y los indicadores y el CSV consideran todos los resultados filtrados. El detalle de cobro permite descargar una imagen PNG del encabezado y la tabla por zonas hasta el total, sin controles ni mensajes. La imagen se genera en el navegador a un ancho fijo y al doble de resolución para conservar sus columnas también desde pantallas pequeñas. Registrar pago recibido se destaca en verde; las acciones del mensaje se alinean a la derecha.
+
+En la revisión de etiquetas, la fecha de cada envío aparece junto al destinatario y el botón para determinar la zona está junto a comuna/localidad. Las fechas editadas se conservan al quitar otra etiqueta del lote. Para compartir un espacio entre cuentas, ver [autorización compartida](supabase/README.md#compartir-un-espacio-entre-cuentas).

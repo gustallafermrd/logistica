@@ -19,7 +19,7 @@ Las escrituras pasan por una operación transaccional que valida todo el estado 
 
 Los recibos activos reservan sus envíos desde que se generan. Una restricción única evita cobros duplicados. Los recibos y pagos históricos no se borran al restaurar un respaldo. Solo se permiten las transiciones pendiente → enviado / pagado / anulado y enviado → pagado / anulado. El historial pagado no se puede reabrir.
 
-Todas las tablas expuestas tienen RLS y lectura limitada a su operadora. No hay escritura directa desde el navegador. Las funciones privilegiadas residen en el esquema `private`; **no agregues `private` a los esquemas expuestos de Data API**. Los RPC públicos comprueban la autorización antes de acceder a los datos.
+Todas las tablas expuestas tienen RLS y lectura limitada a su espacio autorizado. No hay escritura directa desde el navegador. Las funciones privilegiadas residen en el esquema `private`; **no agregues `private` a los esquemas expuestos de Data API**. Los RPC públicos comprueban la autorización antes de acceder a los datos.
 
 Una revisión impide que una pestaña antigua sobrescriba datos nuevos. Ante un error de red o una revisión desactualizada se bloquean las escrituras hasta pulsar **Actualizar datos**; el sistema no presenta un guardado local como si fuera remoto. La copia local anterior a la migración se conserva. Usá **Descargar respaldo** para exportar el estado de Supabase cuando quieras.
 
@@ -35,3 +35,11 @@ Una revisión impide que una pestaña antigua sobrescriba datos nuevos. Ante un 
 `npm ci`, `npm run dev`. Para publicar: `npm run build`; Vercel usa `npm ci`, la salida `dist/` y ningún framework. El SDK oficial se empaqueta en `vendor/supabase.js`; no se cargan claves de administración ni archivos privados en la salida pública.
 
 Referencias: [claves API](https://supabase.com/docs/guides/api/api-keys), [acceso por contraseña](https://supabase.com/docs/reference/javascript/auth-signinwithpassword), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+## Compartir un espacio entre cuentas
+
+Para que una colaboradora vea y gestione los mismos registros, ejecutá `shared-workspace.sql` como administrador y luego `authorize-shared-user.sql` reemplazando OWNER_EMAIL y MEMBER_EMAIL. Las dos cuentas deben existir y estar confirmadas; la propietaria ya debe estar autorizada. El archivo privado `private-data/habilitar-niki.sql` combina la actualización y autorización para la cuenta solicitada, junto con una consulta de verificación.
+
+No basta con agregar la colaboradora como operadora independiente: eso abriría un espacio vacío. La columna privada `workspace_owner_id` asigna explícitamente su cuenta al espacio existente. Las lecturas, escrituras, revisiones y restricciones de cobros trabajan sobre ese mismo espacio, conservando las políticas RLS y el bloqueo de usuarios ajenos. Ambas cuentas tienen permisos para gestionar empresas, envíos, liquidaciones y pagos. Se rechaza la reasignación si la colaboradora ya tenía un espacio propio inicializado para evitar ocultar datos.
+
+No es sincronización en vivo: para ver cambios hechos desde la otra cuenta, usá **Actualizar datos**. Si ambas editan una versión antigua, la segunda escritura se bloquea y pide actualizar.
