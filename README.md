@@ -76,7 +76,7 @@ El OCR no garantiza la lectura de texto borroso, reflejos u oculto. Las direccio
 - Los estados son **Pendiente → Enviado → Pagado**. Abrir WhatsApp o copiar el mensaje no cambia el estado: el usuario marca que ya envió el recibo y, cuando recibe el dinero, registra el pago total con fecha y referencia opcional. También se permite registrar directamente un pago completo sin envío previo.
 - Los cobros pagados desaparecen de Mensajes y permanecen en Procesados e historial. No se pueden eliminar sus envíos. Cambiar los precios o el nombre de una empresa no altera la instantánea del recibo.
 - Una liquidación pendiente o enviada se puede **anular con motivo**, conservando el historial y liberando los envíos. No se anulan cobros pagados en esta versión. No hay pagos parciales.
-- El detalle ofrece resumen CSV por zona, detalle CSV de envíos y mensaje TXT. WhatsApp incluye el período, cantidad y subtotal por zona, paquetes totales y total a abonar. Requiere un número de empresa válido para abrir `wa.me`; no envía automáticamente mensajes.
+- El detalle ofrece el CSV de envíos y una imagen PNG del comprobante con período, paquetes, desglose por zona y total. WhatsApp incluye el período, cantidad y subtotal por zona, paquetes totales y total a abonar. Requiere un número de empresa válido para abrir `wa.me`; no envía automáticamente mensajes.
 - Se validan los respaldos para impedir referencias duplicadas a un mismo envío y totales incoherentes. Una pestaña con una versión desactualizada de los datos no sobrescribe silenciosamente los cambios de otra pestaña: se solicita recargar.
 
 ## Demo de cobros
@@ -96,3 +96,7 @@ Vercel Hobby restringe su uso a proyectos personales no comerciales: https://ver
 ## Paquetes de Mercado Libre
 
 La casilla «Paquetes de Mercado Libre» clasifica el lote de fotos antes de leerlo. La revisión permite corregir el origen por etiqueta si el lote está mezclado. También se puede indicar en el registro manual. Se guarda en cada envío, se muestra y filtra en Envíos, y se incluye en el CSV, mensajes y respaldos. Los envíos anteriores sin este dato se muestran como «Sin clasificar», sin suponer que son de Mercado Libre o de otro origen. La clasificación no cambia las tarifas vigentes de empresa y zona.
+
+## Listado de envíos y comprobante visual
+
+En Envíos se muestran 100 registros por página, ordenados por fecha descendente; a igual fecha, primero el último cargado. Los filtros reinician la página y los indicadores y el CSV consideran todos los resultados filtrados. El detalle de cobro permite descargar una imagen PNG del encabezado y la tabla por zonas hasta el total, sin controles ni mensajes. La imagen se genera en el navegador a un ancho fijo y al doble de resolución para conservar sus columnas también desde pantallas pequeñas. Registrar pago recibido se destaca en verde; las acciones del mensaje se alinean a la derecha.

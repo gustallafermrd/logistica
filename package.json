@@ -12,7 +12,8 @@
     "prestart": "node vendor.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.1"
+    "@supabase/supabase-js": "2.120.1",
+    "html-to-image": "1.11.13"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",
