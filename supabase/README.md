@@ -21,7 +21,7 @@ Los recibos activos reservan sus envíos desde que se generan. Una restricción 
 
 Todas las tablas expuestas tienen RLS y lectura limitada a su espacio autorizado. No hay escritura directa desde el navegador. Las funciones privilegiadas residen en el esquema `private`; **no agregues `private` a los esquemas expuestos de Data API**. Los RPC públicos comprueban la autorización antes de acceder a los datos.
 
-Una revisión impide que una pestaña antigua sobrescriba datos nuevos. Ante un error de red o una revisión desactualizada se bloquean las escrituras hasta pulsar **Actualizar datos**; el sistema no presenta un guardado local como si fuera remoto. La copia local anterior a la migración se conserva. Usá **Descargar respaldo** para exportar el estado de Supabase cuando quieras.
+Una revisión impide que una pestaña antigua sobrescriba datos nuevos. Ante un error de red o una revisión desactualizada se bloquean las escrituras hasta pulsar **Actualizar datos**; el sistema no presenta un guardado local como si fuera remoto. La copia local anterior a la migración se conserva. Los controles generales de respaldo se retiraron de la barra lateral. La copia local anterior a la migración se mantiene y la importación inicial conserva su descarga de respaldo.
 
 ## Verificación
 
