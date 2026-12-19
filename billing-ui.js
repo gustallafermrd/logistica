@@ -62,20 +62,34 @@ export function createBillingUI({getState,mutate,modal,close,toast,download,edit
    if(await mutate(s=>s.bills=s.bills.map(b=>b.id===id?changed:b))){close();toast(action==='paid'?'Pago registrado. Estos envíos no se cobrarán otra vez.':action==='sent'?'Recibo marcado como enviado.':'Liquidación anulada.')}
   });$('#editor button[type=submit]').textContent=action==='paid'?'Confirmar pago total':action==='sent'?'Confirmar envío':'Anular liquidación';
  }
- function messageControls(b,compact=false){const text=drafts.get(b.id)??billingMessage(b),client=state().clients.find(c=>c.id===b.clientId);let url='';try{if(client?.phone)url=whatsappUrl(client.phone,text)}catch{}return `<div class="receipt-message"><div class="message-header"><div><h2>${compact?esc(b.clientName):'Mensaje para WhatsApp'}</h2><p class="notes">${compact?formatDate(b.from)+' al '+formatDate(b.to):'El texto incluye fechas, paquetes por zona y total del período.'}</p></div><div class="toolbar">${url?`<button class="primary" type="button" data-bill-wa="${b.id}">Enviar por Whatsapp</button>`:`<button class="primary" data-bill-phone="${b.clientId}">Enviar por Whatsapp</button>`}<button data-bill-copy="${b.id}">Copiar</button></div></div>${!client?.phone?'<p class="notes">Agregá el teléfono de la empresa para abrir WhatsApp.</p>':''}<textarea id="receipt-${b.id}" data-bill-message="${b.id}" aria-label="Mensaje de cobro para ${esc(b.clientName)}" rows="9">${esc(text)}</textarea><div class="receipt-actions">${b.status==='pending'?`<button data-status-sent="${b.id}">Marcar recibo enviado</button>`:`<span class="status status-sent">Enviado el ${formatDate(b.sentAt)}</span>`}<button class="primary" data-status-paid="${b.id}">Registrar pago recibido</button>${compact?`<button data-bill-open="${b.id}">Ver detalle y exportar</button>`:''}</div></div>`;}
+ function messageControls(b,compact=false){const text=drafts.get(b.id)??billingMessage(b),client=state().clients.find(c=>c.id===b.clientId);return `<div class="receipt-message"><div class="message-header"><div><h2>${compact?esc(b.clientName):'Mensaje para WhatsApp'}</h2><p class="notes">${compact?formatDate(b.from)+' al '+formatDate(b.to):'El texto incluye fechas, paquetes por zona y total del período.'}</p></div><div class="toolbar"><button class="primary" type="button" data-bill-wa="${b.id}">Enviar por Whatsapp</button><button data-bill-copy="${b.id}">Copiar</button></div></div>${!client?.phone?'<p class="notes">Falta el teléfono de la empresa. Al continuar podrás completarlo.</p>':''}<textarea id="receipt-${b.id}" data-bill-message="${b.id}" aria-label="Mensaje de cobro para ${esc(b.clientName)}" rows="9">${esc(text)}</textarea><div class="receipt-actions">${b.status==='pending'?`<button data-status-sent="${b.id}">Marcar recibo enviado</button>`:`<span class="status status-sent">Enviado el ${formatDate(b.sentAt)}</span>`}<button class="primary" data-status-paid="${b.id}">Registrar pago recibido</button>${compact?`<button data-bill-open="${b.id}">Ver detalle y exportar</button>`:''}</div></div>`;}
  function bindMessages(){
   document.querySelectorAll('[data-bill-message]').forEach(input=>input.oninput=()=>drafts.set(input.dataset.billMessage,input.value));
   document.querySelectorAll('[data-bill-copy]').forEach(b=>b.onclick=async()=>{const el=document.getElementById('receipt-'+b.dataset.billCopy);try{await navigator.clipboard.writeText(el.value);toast('Mensaje copiado.')}catch{el.select();toast('Texto seleccionado. Usá ⌘C o Ctrl+C para copiar.')}});
-  document.querySelectorAll('[data-bill-wa]').forEach(button=>button.onclick=async()=>{
+  document.querySelectorAll('[data-bill-wa]').forEach(button=>button.onclick=()=>{
    if(preparingShare)return;
-   const b=bills().find(b=>b.id===button.dataset.billWa),client=state().clients.find(c=>c.id===b?.clientId);if(!b||!client?.phone)return;
-   const text=document.getElementById('receipt-'+b.id).value,label=button.textContent;
-   preparingShare=true;button.disabled=true;button.textContent='Preparando imagen…';
-   try{const section=document.createElement('div');section.innerHTML=receiptMarkup(b);const blob=await receiptImage(section);openReceiptShare({blob,filename:`${normalize(b.clientName)||'empresa'}-${b.from}-${b.to}-cobro.png`,text,company:b.clientName,phone:client.phone});}
-   catch(error){toast(error.message||'No se pudo preparar la imagen del cobro. Volvé a intentar.')}
-   finally{preparingShare=false;button.disabled=false;button.textContent=label}
+   const b=bills().find(b=>b.id===button.dataset.billWa),client=state().clients.find(c=>c.id===b?.clientId);if(!b||!client)return;
+   const text=document.getElementById('receipt-'+b.id).value;
+   try{whatsappUrl(client.phone,text)}catch{requestWhatsAppPhone(b,text);return}
+   prepareReceiptShare(b,text,client.phone,button);
   });
-  document.querySelectorAll('[data-bill-phone]').forEach(b=>b.onclick=()=>editClient(b.dataset.billPhone));document.querySelectorAll('[data-status-sent]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.statusSent,'sent'));document.querySelectorAll('[data-status-paid]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.statusPaid,'paid'));bindCommon();
+  document.querySelectorAll('[data-status-sent]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.statusSent,'sent'));document.querySelectorAll('[data-status-paid]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.statusPaid,'paid'));bindCommon();
+ }
+ function requestWhatsAppPhone(b,text){
+  const client=state().clients.find(c=>c.id===b.clientId);
+  modal('WhatsApp de la empresa',`<p class="notes">${esc(b.clientName)} · Completá el teléfono con código de país para abrir el chat correcto.</p><label class="field">Teléfono de WhatsApp<input name="whatsapp-phone" type="tel" autocomplete="tel" value="${esc(client.phone)}" placeholder="54911…" required></label>`,async f=>{
+   const phone=f.get('whatsapp-phone').trim().replace(/[\s()+-]/g,'');whatsappUrl(phone,text);
+   if(await mutate(s=>{s.clients=s.clients.map(c=>c.id===client.id?{...c,phone}:c)})){
+    close();await prepareReceiptShare(b,text,phone,document.querySelector(`[data-bill-wa="${b.id}"]`));
+   }
+  });$('#editor button[type=submit]').textContent='Guardar teléfono y continuar';
+ }
+ async function prepareReceiptShare(b,text,phone,button){
+  if(preparingShare)return;preparingShare=true;const label=button?.textContent;
+  if(button){button.disabled=true;button.textContent='Preparando imagen…'}
+  try{const section=document.createElement('div');section.innerHTML=receiptMarkup(b);const blob=await receiptImage(section);openReceiptShare({blob,filename:`${normalize(b.clientName)||'empresa'}-${b.from}-${b.to}-cobro.png`,text,company:b.clientName,phone});}
+  catch(error){toast(error.message||'No se pudo preparar la imagen del cobro. Volvé a intentar.')}
+  finally{preparingShare=false;if(button){button.disabled=false;button.textContent=label}}
  }
  function renderBillDetail(){
   const b=bills().find(b=>b.id===v.billId),open=['pending','sent'].includes(b.status),exportName=`${normalize(b.clientName)||'empresa'}-${b.from}-${b.to}`;
