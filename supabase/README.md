@@ -27,7 +27,7 @@ Una revisión impide que una pestaña antigua sobrescriba datos nuevos. Ante un 
 
 - Entrar con la cuenta autorizada, importar, registrar un envío y recargar: debe seguir visible.
 - Generar una liquidación, marcarla enviada y pagada; recargar y verificar el detalle en la empresa y en Cobros → Procesados.
-- En una ventana sin sesión solo debe aparecer el acceso y la demo ficticia.
+- En una ventana sin sesión solo debe aparecer el acceso. La versión pública ya no incluye modo demo.
 - `npm test` ejecuta también el SQL real en PostgreSQL embebido (PGlite), con roles `anon`/`authenticated` y una simulación de `auth.uid()`. Verifica acceso, revisiones, reversión transaccional, cobros duplicados, pagos y precios históricos. No sustituye la prueba final sobre el proyecto remoto después de instalar el SQL.
 
 ## Desarrollo y Vercel

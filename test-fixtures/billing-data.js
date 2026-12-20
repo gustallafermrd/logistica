@@ -1,5 +1,5 @@
-import {initialState,createShipment} from './model.js';
-import {createBill,markBillSent,markBillPaid,shiftDate} from './billing.js';
+import {initialState,createShipment} from '../model.js';
+import {createBill,markBillSent,markBillPaid,shiftDate} from '../billing.js';
 export function makeBillingDemo(day){
  const s=initialState();s.demo=true;s.zones[0].communes=['Palermo','Caballito'];s.zones[1].communes=['Olivos'];s.zones[2].communes=['Tigre'];s.zones[3].communes=['Pilar'];
  s.clients=[['lima','Casa Lima','weekly',[1200,1800,2300,2900]],['nube','Nube Textil','fortnightly',[1500,2100,2600,3200]],['sur','Estudio Sur','monthly',[1700,2200,2800,3500]]].map(([id,name,billingCycle,rates])=>({id:'demo-'+id,name:'DEMO · '+name,phone:'',aliases:[],billingCycle,demo:true,rates:Object.fromEntries(s.zones.map((z,i)=>[z.id,rates[i]]))}));
