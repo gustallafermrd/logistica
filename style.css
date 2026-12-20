@@ -118,4 +118,4 @@ footer a{font-weight:600;text-underline-offset:3px}footer a:hover{color:var(--gr
 
 #dialog select,#dialog input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]){height:44px;min-height:44px;box-sizing:border-box;padding:10px 12px;line-height:22px}
 
-.company-search-toolbar input[type="search"]{width:250px;max-width:100%;min-height:40px}.company-search-toolbar select{min-height:40px}@media(max-width:650px){.company-search-toolbar{width:100%}.company-search-toolbar input[type="search"]{width:100%}.company-search-toolbar select{width:100%}}
+.company-search-toolbar input[type="search"],.company-search-toolbar select{height:44px;min-height:44px;box-sizing:border-box;padding:10px 12px;line-height:22px;margin:0}.company-search-toolbar input[type="search"]{width:250px;max-width:100%}@media(max-width:650px){.company-search-toolbar{width:100%}.company-search-toolbar input[type="search"]{width:100%}.company-search-toolbar select{width:100%}}
