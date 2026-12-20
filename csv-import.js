@@ -67,5 +67,6 @@ export function planImport(source,kind,state){
 export function whatsappUrl(phone,text){
   const digits=String(phone).replace(/[\s()+-]/g,'');
   if(!/^[1-9]\d{7,14}$/.test(digits))throw Error('Agregá un teléfono válido con código de país.');
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  // Evita la redirección de wa.me, que puede sustituir emojis por U+FFFD.
+  return `https://api.whatsapp.com/send/?phone=${digits}&text=${encodeURIComponent(text)}`;
 }

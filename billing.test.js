@@ -33,3 +33,8 @@ test('detalle de planilla separa tipo, zona y tarifa sin mezclar precios histór
  const [day]=dailyShipmentBreakdown(s.shipments);assert.deepEqual(day.groups.map(g=>g.source),['other','mercadolibre','unspecified']);assert.equal(day.groups[0].lines.length,2);assert.deepEqual(day.groups[0].lines.map(r=>[r.rate,r.packages,r.total]),[[100.25,2,200.5],[120,4,480]]);assert.equal(day.groups[1].lines[0].packages,3);assert.equal(day.packages,10);assert.equal(day.total,1101.25);assert.equal(day.groups.flatMap(g=>g.lines).reduce((n,r)=>n+r.packages,0),day.packages);assert.deepEqual(dailyShipmentBreakdown([]),[]);
  const message=billingMessage(createBill(s,{clientId:'a',from:base.date,to:base.date}));assert.match(message,/Particular:/);assert.match(message,/Mercado Libre:/);assert.match(message,/Sin clasificar:/);assert.match(message,/tarifa/);assert.doesNotMatch(message,/subtotal/i);assert.match(message,/💰 \*Total a abonar: [^\n]+\*/);
 });
+
+test('mensaje conserva saltos reales, emojis y negritas al preparar WhatsApp y usa singular',async()=>{
+ const {whatsappUrl}=await import('./csv-import.js');const s=setup(),b=createBill(s,{clientId:'a',from:'2026-12-16',to:'2026-12-16'}),message=billingMessage(b),url=new URL(whatsappUrl('5491100000000',message));
+ assert.match(message,/Total del día:\* 1 paquete ·/);assert.match(message,/Cantidad total:\* 1 paquete\n/);assert.doesNotMatch(message,/1 paquetes|subtotal|\uFFFD|\\\*/);assert.ok(message.includes('\n\n'));assert.ok(message.includes('👋'));assert.ok(message.includes('💰 *Total a abonar:'));assert.equal(url.searchParams.get('text'),message);assert.ok(url.searchParams.get('text').includes('\n\n'));assert.ok(url.href.includes('%F0%9F'));assert.ok(!url.href.includes('%EF%BF%BD'));
+});

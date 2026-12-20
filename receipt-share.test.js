@@ -11,7 +11,7 @@ function fixture(extra={}){
 }
 test('la copia empieza en el click y genera y descarga el PNG sin depender de una ventana emergente',async()=>{
  const f=fixture(),pending=prepareReceiptFiles(f.config,f.deps);assert.deepEqual(f.events,['copy']);
- const result=await pending;assert.equal(result.copied,true);assert.equal(result.downloaded,true);assert.equal(f.downloads,1);assert.equal(await f.copiedItem.data['image/png'],f.blob);assert.deepEqual(Object.keys(f.copiedItem.data),['image/png']);const url=new URL(result.url);assert.equal(url.pathname,'/5491112345678');assert.equal(url.searchParams.get('text'),f.config.text);
+ const result=await pending;assert.equal(result.copied,true);assert.equal(result.downloaded,true);assert.equal(f.downloads,1);assert.equal(await f.copiedItem.data['image/png'],f.blob);assert.deepEqual(Object.keys(f.copiedItem.data),['image/png']);const url=new URL(result.url);assert.equal(url.hostname,'api.whatsapp.com');assert.equal(url.searchParams.get('phone'),'5491112345678');assert.equal(url.searchParams.get('text'),f.config.text);
 });
 test('si no hay permiso o soporte de portapapeles igual descarga',async()=>{
  for(const api of [{},{clipboard:{write(){return Promise.reject(Error('Denied'))}}}]){const f=fixture();const result=await prepareReceiptFiles(f.config,{...f.deps,api});assert.equal(result.copied,false);assert.equal(result.downloaded,true)}
