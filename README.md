@@ -121,4 +121,4 @@ Los nombres se comparan sin distinguir mayúsculas/minúsculas y normalizando Un
 
 La aplicación de producción requiere iniciar sesión y no ofrece modo demo. Los datos ficticios se conservan únicamente como fixtures de pruebas, excluidos del build público.
 
-El modal de nueva liquidación ofrece un buscador de empresas al principio y un selector ordenado alfabéticamente. Sus campos tienen una altura de 44 px; el botón «Generar liquidación» solo se habilita tras elegir una empresa con envíos disponibles.
+El modal de nueva liquidación ofrece un selector de empresas ordenado alfabéticamente, sin un campo de búsqueda adicional. Todos los modales usan una altura uniforme de 44 px para selects y campos de una línea; el botón «Generar liquidación» solo se habilita tras elegir una empresa con envíos disponibles.
