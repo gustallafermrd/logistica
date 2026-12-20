@@ -1,5 +1,5 @@
 import {validateBills,assignedShipmentIds,validDate} from './billing.js';
-export const sourceLabels={mercadolibre:'Mercado Libre',other:'No Mercado Libre',unspecified:'Sin clasificar'};
+export const sourceLabels={mercadolibre:'Mercado Libre',other:'Particular',unspecified:'Sin clasificar'};
 export const shipmentSource=r=>r.source||'unspecified';
 import {normalize,amount,validateState as validateV1} from './core.js';
 export const canonicalZone=name=>({caba:'caba',gba1:'gba1',zona1:'gba1',gba2:'gba2',zona2:'gba2',gba3:'gba3',zona3:'gba3'}[normalize(name)]||normalize(name));
