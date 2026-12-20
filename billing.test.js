@@ -23,5 +23,13 @@ test('desglose diario separa empresas y fechas y suma cantidades por zona con im
  const before=JSON.stringify(s.shipments),days=dailyShipmentSummary(s.shipments),day=days.find(d=>d.clientId==='a'&&d.date==='2026-12-15');
  assert.equal(day.packages,7);assert.equal(day.total,1001);assert.equal(day.zones.find(z=>z.zone==='CABA').packages,4);assert.equal(day.zones.find(z=>z.zone==='GBA 1').packages,3);assert.equal(day.zones.find(z=>z.zone==='CABA').mercadolibre,4);
  assert.equal(days.find(d=>d.clientId==='b'&&d.date==='2026-12-15').packages,2);assert.equal(days[0].date,'2026-12-16');assert.equal(days.reduce((sum,d)=>sum+d.packages,0),summarizeShipments(s.shipments).packages);assert.equal(JSON.stringify(s.shipments),before);assert.deepEqual(dailyShipmentSummary([]),[]);
- const bill=draft(s);s.bills.push(bill);s.clients[0].rates.caba=999;assert.equal(dailyShipmentSummary(bill.items).find(d=>d.date==='2026-12-15').total,1001);assert.match(billingMessage(bill),/Detalle por día:/);assert.match(billingMessage(bill),/15\/12\/2026 · CABA: 4 · GBA 1: 3 · 7 paquetes/);validateState(s);
+ const bill=draft(s);s.bills.push(bill);s.clients[0].rates.caba=999;assert.equal(dailyShipmentSummary(bill.items).find(d=>d.date==='2026-12-15').total,1001);assert.match(billingMessage(bill),/Detalle por día:/);assert.match(billingMessage(bill),/Total del día: 7 paquetes/);validateState(s);
+});
+
+test('detalle de planilla separa tipo, zona y tarifa sin mezclar precios históricos',async()=>{
+ const {dailyShipmentBreakdown}=await import('./billing.js');const s=setup(),base={clientId:'a',zoneId:'caba',date:'2026-12-15'};
+ s.shipments=[createShipment(s,{...base,quantity:2,source:'other'}),createShipment(s,{...base,quantity:3,source:'mercadolibre'})];
+ s.clients[0].rates.caba=120;s.shipments.push(createShipment(s,{...base,quantity:4,source:'other'}));s.shipments.push({...createShipment(s,{...base,quantity:1}),source:undefined});
+ const [day]=dailyShipmentBreakdown(s.shipments);assert.deepEqual(day.groups.map(g=>g.source),['other','mercadolibre','unspecified']);assert.equal(day.groups[0].lines.length,2);assert.deepEqual(day.groups[0].lines.map(r=>[r.rate,r.packages,r.total]),[[100.25,2,200.5],[120,4,480]]);assert.equal(day.groups[1].lines[0].packages,3);assert.equal(day.packages,10);assert.equal(day.total,1101.25);assert.equal(day.groups.flatMap(g=>g.lines).reduce((n,r)=>n+r.packages,0),day.packages);assert.deepEqual(dailyShipmentBreakdown([]),[]);
+ const message=billingMessage(createBill(s,{clientId:'a',from:base.date,to:base.date}));assert.match(message,/Particular:/);assert.match(message,/Mercado Libre:/);assert.match(message,/Sin clasificar:/);assert.match(message,/tarifa/);assert.match(message,/subtotal/);
 });

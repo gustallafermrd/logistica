@@ -24,6 +24,19 @@ export function dailyShipmentSummary(rows){
  for(const row of rows){const key=JSON.stringify([row.clientId,row.date]);if(!days.has(key))days.set(key,{clientId:row.clientId,date:row.date,items:[]});days.get(key).items.push(row);}
  return [...days.values()].map(({items,...day})=>({...day,...summarizeShipments(items)})).sort((a,b)=>b.date.localeCompare(a.date)||a.clientId.localeCompare(b.clientId));
 }
+export function dailyShipmentBreakdown(rows){
+ const buckets=new Map();for(const row of rows){const key=JSON.stringify([row.clientId,row.date]);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(row);}
+ return dailyShipmentSummary(rows).map(day=>{
+  const groups=['other','mercadolibre','unspecified'].map(source=>{
+   const lines=new Map();
+   for(const row of buckets.get(JSON.stringify([day.clientId,day.date])).filter(r=>(r.source||'unspecified')===source)){
+    const key=JSON.stringify([row.zone,row.rate,row.mode]);if(!lines.has(key))lines.set(key,{zone:row.zone,rate:row.rate,mode:row.mode,packages:0,totalCents:0});const line=lines.get(key);line.packages+=packageCount(row);line.totalCents+=cents(row.total);
+   }
+   return {source,lines:[...lines.values()].sort((a,b)=>a.zone.localeCompare(b.zone,'es',{numeric:true})||a.rate-b.rate||a.mode.localeCompare(b.mode)).map(({totalCents,...line})=>({...line,total:totalCents/100}))};
+  }).filter(group=>group.lines.length);
+  return {...day,groups};
+ });
+}
 export function createBill(state,{clientId,from,to,source='',createdAt=new Date().toISOString(),createdOn=createdAt.slice(0,10)}){
  const client=state.clients.find(c=>c.id===clientId);if(!client)throw Error('Seleccioná una empresa.');
  const rows=eligibleShipments(state,{clientId,from,to,source});if(!rows.length)throw Error('No hay envíos pendientes para este período. Los que ya pertenecen a una liquidación no se vuelven a incluir.');
@@ -34,7 +47,7 @@ export function markBillSent(bill,date){if(!validDate(date))throw Error('Ingres�
 export function markBillPaid(bill,date,reference=''){if(!validDate(date))throw Error('Ingresá una fecha de pago válida.');if(!['pending','sent'].includes(bill.status))throw Error('Esta liquidación ya está pagada o anulada.');if(date<(bill.createdOn||bill.createdAt.slice(0,10))||(bill.sentAt&&date<bill.sentAt.slice(0,10)))throw Error('La fecha de pago no puede ser anterior a la generación o al envío.');return {...bill,status:'paid',paidAt:date+'T12:00:00Z',paymentReference:reference.trim()};}
 export function voidBill(bill,reason,date){if(!['pending','sent'].includes(bill.status))throw Error('Solo se pueden anular liquidaciones sin pagar.');if(!reason.trim())throw Error('Indicá el motivo de la anulación.');if(!validDate(date)||date<(bill.createdOn||bill.createdAt.slice(0,10)))throw Error('Revisá la fecha de anulación.');return {...bill,status:'void',voidAt:date+'T12:00:00Z',voidReason:reason.trim()};}
 // La numeración se mantiene en los datos históricos, pero se omite en mensajes y exportaciones.
-export function billingMessage(bill){const s=summarizeShipments(bill.items);return `Hola, ${bill.clientName}. Te compartimos la liquidación.\nPeríodo: ${formatDate(bill.from)} al ${formatDate(bill.to)} (ambos inclusive).\n\n${s.zones.map(z=>`• ${z.zone}: ${z.packages} paquete${z.packages===1?'':'s'} · ${money(z.total)}${z.mercadolibre?' (Mercado Libre: '+z.mercadolibre+')':''}`).join('\n')}\n\nDetalle por día:\n${dailyShipmentSummary(bill.items).map(d=>`${formatDate(d.date)} · ${d.zones.map(z=>`${z.zone}: ${z.packages}`).join(' · ')} · ${d.packages} paquetes · ${money(d.total)}`).join('\n')}\n\nCantidad total: ${s.packages} paquetes\nTotal a abonar: ${money(s.total)}\n\n¡Muchas gracias!`;}
+export function billingMessage(bill){const s=summarizeShipments(bill.items);return `Hola, ${bill.clientName}. Te compartimos la liquidación.\nPeríodo: ${formatDate(bill.from)} al ${formatDate(bill.to)} (ambos inclusive).\n\n${s.zones.map(z=>`• ${z.zone}: ${z.packages} paquete${z.packages===1?'':'s'} · ${money(z.total)}${z.mercadolibre?' (Mercado Libre: '+z.mercadolibre+')':''}`).join('\n')}\n\nDetalle por día:\n${dailyShipmentBreakdown(bill.items).map(d=>`${formatDate(d.date)}\n${d.groups.map(g=>`${g.source==='other'?'Particular':g.source==='mercadolibre'?'Mercado Libre':'Sin clasificar'}:\n${g.lines.map(r=>`• ${r.zone}: ${r.packages} paquete${r.packages===1?'':'s'} · tarifa ${money(r.rate)} ${r.mode==='fixed'?'por envío':r.mode==='kg'?'por kg':'por km'} · subtotal ${money(r.total)}`).join('\n')}`).join('\n')}\nTotal del día: ${d.packages} paquetes · ${money(d.total)}`).join('\n\n')}\n\nCantidad total: ${s.packages} paquetes\nTotal a abonar: ${money(s.total)}\n\n¡Muchas gracias!`;}
 export function billCsv(bill,detailed=false){const s=summarizeShipments(bill.items),header=[['Empresa',bill.clientName],['Desde',bill.from],['Hasta',bill.to],['Estado',billStatuses[bill.status]],[]];return csv(detailed?[...header,['Fecha','Zona','Comuna','Destinatario','Dirección','Referencia','Origen','Paquetes','Tarifa ARS','Modalidad','Subtotal ARS'],...bill.items.map(r=>[r.date,r.zone,r.commune||'',r.recipient||'',r.address||'',r.reference||'',r.source==='mercadolibre'?'Mercado Libre':r.source==='other'?'No Mercado Libre':'Sin clasificar',packageCount(r),String(r.rate).replace('.',','),r.mode,String(r.total).replace('.',',')]),[],['TOTAL PAQUETES',s.packages],['TOTAL ARS',String(s.total).replace('.',',')]]:[...header,['Zona','Paquetes','Mercado Libre','No Mercado Libre','Sin clasificar','Subtotal ARS'],...s.zones.map(z=>[z.zone,z.packages,z.mercadolibre,z.other,z.unspecified,String(z.total).replace('.',',')]),['TOTAL',s.packages,'','','',String(s.total).replace('.',',')]]);}
 export function validateBills(state){
  if(state.bills===undefined)state.bills=[];
