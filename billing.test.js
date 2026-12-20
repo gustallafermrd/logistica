@@ -15,3 +15,13 @@ test('anular conserva comprobante y libera envíos sin reabrir pagos procesados'
 test('respaldo impide asignar dos veces un mismo envío o borrar uno ya liquidado',()=>{const s=setup();s.bills.push(draft(s));assert.throws(()=>validateState({...s,bills:[...s.bills,{...s.bills[0],id:'otra',sequence:2,number:'R-00002'}]}),/duplicado/);assert.throws(()=>validateState({...s,shipments:s.shipments.slice(1)}));const clone=JSON.parse(JSON.stringify(s));clone.bills[0].total=1;assert.throws(()=>validateState(clone));});
 test('registros antiguos por peso cuentan paquetes sin sumar kilos como paquetes',()=>{const s=summarizeShipments([{zone:'CABA',legacy:true,mode:'kg',quantity:12.5,rate:100,total:1250}]);assert.equal(s.packages,1);assert.equal(s.total,1250);});
 test('demo separada ofrece empresas, recibos enviados, pagados y pendientes',()=>{const s=validateState(makeBillingDemo('2026-12-18'));assert.equal(s.clients.length,3);assert.ok(s.clients.every(c=>c.demo));assert.ok(s.shipments.length>50);assert.ok(s.bills.some(b=>b.status==='paid'));assert.ok(s.bills.some(b=>b.status==='pending'));assert.ok(s.bills.some(b=>b.status==='sent'));assert.ok(eligibleShipments(s,{clientId:s.clients[2].id,from:'2026-12-01',to:'2026-12-18'}).length>0);});
+
+test('desglose diario separa empresas y fechas y suma cantidades por zona con importes históricos',async()=>{
+ const {dailyShipmentSummary}=await import('./billing.js');const s=setup();
+ s.shipments.push(createShipment(s,{clientId:'a',zoneId:'caba',date:'2026-12-15',quantity:4,source:'mercadolibre'}));
+ s.shipments.push(createShipment(s,{clientId:'b',zoneId:'caba',date:'2026-12-15',quantity:2}));
+ const before=JSON.stringify(s.shipments),days=dailyShipmentSummary(s.shipments),day=days.find(d=>d.clientId==='a'&&d.date==='2026-12-15');
+ assert.equal(day.packages,7);assert.equal(day.total,1001);assert.equal(day.zones.find(z=>z.zone==='CABA').packages,4);assert.equal(day.zones.find(z=>z.zone==='GBA 1').packages,3);assert.equal(day.zones.find(z=>z.zone==='CABA').mercadolibre,4);
+ assert.equal(days.find(d=>d.clientId==='b'&&d.date==='2026-12-15').packages,2);assert.equal(days[0].date,'2026-12-16');assert.equal(days.reduce((sum,d)=>sum+d.packages,0),summarizeShipments(s.shipments).packages);assert.equal(JSON.stringify(s.shipments),before);assert.deepEqual(dailyShipmentSummary([]),[]);
+ const bill=draft(s);s.bills.push(bill);s.clients[0].rates.caba=999;assert.equal(dailyShipmentSummary(bill.items).find(d=>d.date==='2026-12-15').total,1001);assert.match(billingMessage(bill),/Detalle por día:/);assert.match(billingMessage(bill),/15\/12\/2026 · CABA: 4 · GBA 1: 3 · 7 paquetes/);validateState(s);
+});
