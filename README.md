@@ -120,3 +120,5 @@ Los nombres se comparan sin distinguir mayúsculas/minúsculas y normalizando Un
 **Quitar etiqueta del lote** aparece en rojo y requiere confirmación; cancelar conserva la foto y aceptar preserva las correcciones del resto del lote. El footer enlaza **simplificIA** a https://simplificia.com.ar.
 
 La aplicación de producción requiere iniciar sesión y no ofrece modo demo. Los datos ficticios se conservan únicamente como fixtures de pruebas, excluidos del build público.
+
+El modal de nueva liquidación ofrece un buscador de empresas al principio y un selector ordenado alfabéticamente. Sus campos tienen una altura de 44 px; el botón «Generar liquidación» solo se habilita tras elegir una empresa con envíos disponibles.
