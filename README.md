@@ -122,3 +122,5 @@ Los nombres se comparan sin distinguir mayúsculas/minúsculas y normalizando Un
 La aplicación de producción requiere iniciar sesión y no ofrece modo demo. Los datos ficticios se conservan únicamente como fixtures de pruebas, excluidos del build público.
 
 El modal de nueva liquidación ofrece un selector de empresas ordenado alfabéticamente, sin un campo de búsqueda adicional. Todos los modales usan una altura uniforme de 44 px para selects y campos de una línea; el botón «Generar liquidación» solo se habilita tras elegir una empresa con envíos disponibles.
+
+Empresas y Cobros incluyen buscadores por nombre que filtran al escribir, sin distinguir tildes ni mayúsculas. Se combinan con los filtros de estado y empresa existentes; en Empresas también están disponibles en Tarifas y contactos. Cobros encuentra tanto el nombre histórico del comprobante como el nombre actual de la empresa.
